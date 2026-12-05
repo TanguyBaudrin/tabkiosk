@@ -3,6 +3,13 @@
 Les versions à partir de la 0.3.4 sont rédigées par release-please d'après les messages de
 commit (Conventional Commits). Les entrées antérieures sont reconstituées depuis `specs/06-backlog.md`.
 
+## [0.4.3](https://github.com/TanguyBaudrin/tabkiosk/compare/v0.4.2...v0.4.3) (2026-12-05)
+
+
+### Fonctionnalités
+
+* réponses parlées variées (FEAT-038) ([eba846c](https://github.com/TanguyBaudrin/tabkiosk/commit/eba846cb0d104f552da057f757844101f7ad19ff))
+
 ## [0.4.2](https://github.com/TanguyBaudrin/tabkiosk/compare/v0.4.1...v0.4.2) (2026-12-05)
 
 
