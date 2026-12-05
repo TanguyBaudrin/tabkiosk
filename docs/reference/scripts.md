@@ -115,6 +115,36 @@ Le port par défaut est `8080` si `hôte` ne contient pas de `:`.
 
 Sans eux, Gradle signe en debug. Voir [Mettre à jour l'application](../how-to/mettre-a-jour-lapplication.md).
 
+## Intégration continue (GitHub Actions)
+
+Workflow `.github/workflows/build.yml`, runner `ubuntu-24.04`, outils installés par mise
+(`jdx/mise-action`) puis `sdkmanager` (`platforms;android-35`, `build-tools;35.0.0`) dans
+`.android-sdk/`.
+
+| Déclencheur | Tests JVM + APK release | Artefact (90 j) | GitHub Release |
+|---|---|---|---|
+| push sur `main` | oui | oui | non |
+| pull request | oui | oui (signé en debug si fork) | non |
+| tag `v*` | oui | oui | oui, si signé avec la clé attendue |
+| manuel (`workflow_dispatch`) | oui | oui | non |
+
+| Contrôle | Échec si |
+|---|---|
+| `aapt2 dump badging` | `minSdk` ≠ 26 ou `targetSdk` ≠ 27 |
+| `apksigner verify` | secrets présents mais certificat ≠ `EXPECTED_CERT_SHA256` (`5a48c36e…43f5`) |
+| Tag | `GITHUB_REF_NAME` ≠ `v<versionName>` |
+
+| Secret | Contenu |
+|---|---|
+| `KEYSTORE_BASE64` | `keystore/tabkiosk.jks` encodé en base64 |
+| `KEYSTORE_PASSWORD` | `storePassword` |
+| `KEY_ALIAS` | `keyAlias` |
+| `KEY_PASSWORD` | `keyPassword` |
+
+Fichiers produits : `tabkiosk-<versionName>.apk` (`-debugsigned` sans secrets) et
+`<apk>.sha256`. Le keystore reconstitué est effacé en fin de job. Procédure :
+[Publier une version](../how-to/publier-une-version.md).
+
 ## Emplacements utiles
 
 | Chemin | Contenu |

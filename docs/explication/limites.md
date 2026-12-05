@@ -34,8 +34,8 @@ Une capture peut donc être noire ou partielle. Ce n'est pas un bug de transport
 
 ## Réveil au mouvement / caméra
 
-Non implémenté. Les permissions `CAMERA` et `RECORD_AUDIO` sont déclarées pour la suite mais
-aucun code ne les utilise. Le réveil se fait par `screenOn`/`wake` à distance.
+Non implémenté. Les permissions `CAMERA` et `RECORD_AUDIO` ne sont plus déclarées depuis la
+v0.3.3 : elles seront ajoutées avec cette fonction. Le réveil se fait par `screenOn`/`wake` à distance.
 
 Piste : `TYPE_SIGNIFICANT_MOTION` (si capteur présent) ou analyse d'images caméra frontale,
 comme le fait WallPanel.

@@ -10,3 +10,6 @@ keystore/
 .idea/
 .DS_Store
 captures/
+
+# APK copiés pour la recette OTA
+dist/

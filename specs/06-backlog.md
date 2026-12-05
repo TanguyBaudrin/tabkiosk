@@ -16,20 +16,27 @@ dans `BUG-001` et `BUG-007` : ne pas les réattribuer.
 
 ## Prochaines actions (ordre recommandé)
 
-La v0.2.0 est recettée et close. Le code des v0.3.0, v0.3.1 (raccourcis, playlist retirée) et
-v0.3.2 (profils de navigation) est livré (build release OK, `versionName 0.3.2`, `versionCode 5`,
-25 tests JVM verts) mais **rien n'est encore testé sur l'appareil**.
+La v0.2.0 est recettée et close. 0.3.2 est installée sur la Tab A (2026-12-05) et la bascule de
+profil y fonctionne ; les autres critères v0.3.x restent à dérouler. Git est initialisé (TD-004).
+Le build de recette OTA 0.3.3 est prêt (`versionCode 6`, TD-008 inclus, 25 tests JVM verts).
 
 | # | Tâche | Pourquoi maintenant | Réf. |
 |---|---|---|---|
-| 1 | Installer 0.3.2 sur la Tab A (`mise run install`) | Même keystore ⇒ device owner conservé | — |
-| 2 | Recetter la bascule de profil en premier (redémarrage + lock task) | Seul mécanisme nouveau et risqué de la v0.3.2 | FEAT-034 |
-| 3 | Dérouler les recettes v0.3.0, v0.3.1 et v0.3.2 ci-dessous, OTA et HA en priorité (test OTA avec un APK 0.3.3) | Critères de sortie v0.3.x | 05-roadmap |
-| 4 | Retirer `CAMERA`/`RECORD_AUDIO` | Moindre privilège | TD-008 |
-| 5 | Initialiser Git | Le dépôt n'est pas versionné | TD-004 |
-| 6 | Compléter les tests JVM (routeur) | Base posée en v0.3.0 | TD-001 |
+| 1 | Enregistrer les secrets de signature, pousser, taguer `v0.3.3` ; recetter l'OTA 0.3.2 → 0.3.3 depuis l'URL de la Release (HTTP, MQTT ou script HA) puis les cas de refus | Prérequis de FEAT-035 ; risque le plus élevé de la v0.3.0 | FEAT-015, TD-008 |
+| 2 | Recetter la découverte HA (entités, raccourcis, `select` profil) | Critère de sortie v0.3.0/v0.3.1 | FEAT-016, FEAT-031, FEAT-033 |
+| 3 | Finir les critères FEAT-034 (PIN, 5 échecs, reboot, sessions « Commun ») et dérouler les autres recettes v0.3.x | Clore v0.3.x | 05-roadmap |
+| 4 | Implémenter la mise à jour depuis HA | Demandé ; s'appuie sur `Updater` recetté | FEAT-035 |
+| 5 | Compléter les tests JVM (routeur, analyse du manifeste) | Base posée en v0.3.0 | TD-001 |
 
 Ensuite : v0.4.0 (voix locale) ou v1.0.0 (stabilisation), au choix.
+
+## Statut v0.3.3
+
+| Réf. | Statut | Livré | Recette sur la Tab A |
+|---|---|---|---|
+| TD-008 | À recetter | `CAMERA`, `RECORD_AUDIO`, `uses-feature` caméra/micro retirés du manifeste | `aapt2 dump badging` sans ces permissions (vérifié sur l'APK) ; OTA 0.3.2 → 0.3.3 réussie, aucune régression |
+| TD-004 | Fait | Dépôt Git initialisé, poussé sur GitHub (public) ; `dist/` (APK de recette) ignoré | — |
+| TD-003 | À recetter | `.github/workflows/build.yml` : tests JVM + APK release à chaque push/PR, artefact 90 j ; tag `v*` ⇒ GitHub Release (APK + SHA-256) ; contrôles `minSdk`/`targetSdk`, certificat attendu, tag = `versionName` | Secrets enregistrés ; push sur `main` vert ; tag `v0.3.3` ⇒ Release ; APK de la Release installé par OTA sur la Tab A ; certificat identique à l'APK local |
 
 ## Statut v0.3.2
 
@@ -164,6 +171,12 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 |---|---|---|---|---|
 | FEAT-034 | P2 | M | Profils de navigation (cookies/sessions séparés, PIN 4 chiffres, bouton en bas de la barre, gestion réglages + MQTT/HTTP, `select` HA) | FR-PRF-01 à FR-PRF-08 vérifiées sur la Tab A |
 
+## Fonctionnalités — v0.3.4
+
+| ID | Prio | Eff. | Description | Critère d'acceptation |
+|---|---|---|---|---|
+| FEAT-035 | P2 | M | Mise à jour depuis Home Assistant : manifeste JSON (`ota_manifest_url`, vérifié toutes les `ota_check_hours`), commande `checkUpdate`, `update` sans argument, état `latestVersion`/`latestVersionCode`/`updateAvailable`/`updateNotes`/`updateChecked`, événement `update_available`, entités HA `update/app` et `button/check_update`, réglages, tâche mise qui écrit le manifeste à côté de l'APK, tests JVM de l'analyse du manifeste | FR-SYS-10 à FR-SYS-13 vérifiées sur la Tab A : manifeste 0.3.5 publié ⇒ carte HA « Mise à jour disponible » ; **Installer** ⇒ 0.3.5 installée, device owner conservé ; manifeste invalide ⇒ `lastError`, rien installé ; 24 h sans action ⇒ rien installé |
+
 ## Fonctionnalités — v0.4.0 (voix)
 
 | ID | Prio | Eff. | Description | Critère d'acceptation |
@@ -183,12 +196,12 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 |---|---|---|---|---|
 | TD-001 | P1 | M | Tests unitaires : routeur, validation d'URL, raccourcis, état | Chemins critiques couverts, exécutables hors appareil |
 | TD-002 | P1 | L | Tests instrumentés API 27 | Recette reproductible sur émulateur et Tab A |
-| TD-003 | P1 | M | CI : build release + vérification de signature | Build vert à chaque push, APK artefact |
-| TD-004 | P1 | S | Initialiser Git et une convention de branches | Dépôt versionné, `main` protégée |
+| TD-003 | P1 | M | CI : build release + vérification de signature | Build vert à chaque push, APK artefact — **À recetter** (workflow écrit, premier run GitHub à observer) |
+| TD-004 | P1 | S | Initialiser Git et une convention de branches | Dépôt versionné, `main` protégée — **Fait** (dépôt initialisé ; protection de `main` sans objet tant qu'il n'y a pas de remote) |
 | TD-005 | P2 | M | Journalisation structurée (niveaux, ring buffer) | Logs exploitables sans `adb` |
 | TD-006 | P2 | M | Modèle de commandes typé (sealed classes) | Validation centralisée, pas de `when` sur strings |
 | TD-007 | P2 | M | Interfaces de transport + injection légère | Routeur testable sans HTTP/MQTT |
-| TD-008 | P1 | S | Retirer `CAMERA`/`RECORD_AUDIO` tant que la voix n'existe pas | Manifest sans permission inutilisée |
+| TD-008 | P1 | S | Retirer `CAMERA`/`RECORD_AUDIO` tant que la voix n'existe pas | Manifest sans permission inutilisée — **À recetter (v0.3.3)** |
 | TD-009 | P2 | S | Licences tierces (NanoHTTPD BSD, Paho EPL/EDL) | `THIRD-PARTY.md` présent |
 | TD-010 | P2 | S | Versioning et `CHANGELOG.md` | Chaque version documentée |
 | TD-011 | P2 | M | Passe accessibilité des réglages | Libellés, focus, tailles tactiles |

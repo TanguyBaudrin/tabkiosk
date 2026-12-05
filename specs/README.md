@@ -36,13 +36,16 @@ corrigés. Une fonctionnalité non décrite ici n'est pas engagée.
 
 ## État global
 
-**Version courante : v0.3.2** (v0.2.0 recettée ; recette v0.3.0, v0.3.1 et v0.3.2 sur la Tab A en attente) — APK release signé, `minSdk 26` / `targetSdk 27`.
+**Version courante : v0.3.3** (v0.2.0 recettée ; recette v0.3.0 à v0.3.3 sur la Tab A en attente) — APK release signé, `minSdk 26` / `targetSdk 27`.
 
 - Cœur kiosque, réglages PIN, HTTP, MQTT, device owner, boot/watchdog, pages locales,
   bridge JS, capture d'écran, TTS/bip : **faits**.
 - v0.3.1 : barre de 5 raccourcis à gauche (FEAT-031, FEAT-033) ; playlist **retirée** (FEAT-032).
 - v0.3.2 : profils de navigation, cookies et sessions séparés, PIN optionnel (FEAT-034).
-- Voix, réveil caméra/mouvement, OTA, découverte Home Assistant, tests automatisés :
+- v0.3.3 : build de recette OTA, permissions caméra/micro retirées (TD-008).
+- v0.3.4 (planifié) : mise à jour depuis Home Assistant (FEAT-035).
+- OTA et découverte Home Assistant : implémentées (v0.3.0), **à recetter**.
+- Voix, réveil caméra/mouvement, tests instrumentés :
   **non faits** (voir [06-backlog.md](06-backlog.md)).
 - Points critiques identifiés (P0/P1) : **authentification HTTP fail-open si le token est vide**,
   index de playlist `next`/`prev` incorrect, redémarrage des transports à chaque ouverture de

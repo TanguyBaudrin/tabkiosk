@@ -1,0 +1,161 @@
+# Build, test et publication de l'APK (TD-003).
+#
+# - push sur main, pull request, lancement manuel : tests JVM + APK release, artefact 90 jours.
+# - tag v* (ex. v0.3.3) : idem, puis GitHub Release avec l'APK et son SHA-256.
+#
+# Signature : secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+# (voir docs/how-to/publier-une-version.md). Sans eux (PR depuis un fork), l'APK est signé en
+# debug et n'est jamais publié en Release. Avec eux, le certificat est comparé à l'empreinte
+# attendue : une autre clé rendrait la tablette (device owner) impossible à mettre à jour.
+
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  # SHA-256 du certificat de keystore/tabkiosk.jks (public : il figure dans chaque APK).
+  EXPECTED_CERT_SHA256: 5a48c36e107f1da4162f092fd6f3dcaa97feab9ea6bcc1e6a5f81270394043f5
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      signed: ${{ steps.signing.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Outils mise (JDK 21, Gradle, cmdline-tools Android)"
+        uses: jdx/mise-action@v2
+
+      - name: Cache du SDK Android
+        uses: actions/cache@v4
+        with:
+          path: .android-sdk
+          key: android-sdk-35-bt35.0.0-v1
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+
+      - name: SDK Android (platform 35, build-tools 35.0.0)
+        run: |
+          yes | mise exec -- sdkmanager --sdk_root="$PWD/.android-sdk" --licenses > /dev/null
+          mise exec -- sdkmanager --sdk_root="$PWD/.android-sdk" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Clé de signature
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Secrets de signature absents : APK signé en debug, aucune publication."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p keystore
+          echo "$KEYSTORE_BASE64" | base64 -d > keystore/tabkiosk.jks
+          {
+            echo "storeFile=keystore/tabkiosk.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Tests JVM et APK release
+        run: mise exec -- ./gradlew --no-daemon :app:testReleaseUnitTest :app:assembleRelease
+
+      - name: "Contrôles de l APK (SDK, version, signature)"
+        id: meta
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          BADGING=$(mise exec -- aapt2 dump badging "$APK")
+          echo "$BADGING" | grep -E "^package|sdkVersion"
+          grep -q "minSdkVersion:'26'" <<< "$BADGING"   || { echo "::error::minSdk ≠ 26"; exit 1; }
+          grep -q "targetSdkVersion:'27'" <<< "$BADGING" || { echo "::error::targetSdk ≠ 27"; exit 1; }
+          VERSION=$(echo "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+
+          CERT=$(mise exec -- apksigner verify --print-certs "$APK" \
+                 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          echo "Certificat : $CERT"
+          if [ "$SIGNED" = "true" ] && [ "$CERT" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Certificat inattendu ($CERT) : la tablette refuserait cet APK."
+            exit 1
+          fi
+
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v$VERSION" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} ≠ versionName $VERSION (attendu v$VERSION)."
+            exit 1
+          fi
+
+          mkdir -p out
+          SUFFIX=$([ "$SIGNED" = "true" ] || echo "-debugsigned")
+          NAME="tabkiosk-$VERSION$SUFFIX.apk"
+          cp "$APK" "out/$NAME"
+          (cd out && sha256sum "$NAME" > "$NAME.sha256")
+          cat "out/$NAME.sha256"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          {
+            echo "### TabKiosk $VERSION"
+            echo '```'
+            cat "out/$NAME.sha256"
+            echo "certificat $CERT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Nettoyage de la clé
+        if: always()
+        run: rm -rf keystore keystore.properties
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tabkiosk-${{ steps.meta.outputs.version }}
+          path: out/
+          retention-days: 90
+
+  release:
+    if: github.ref_type == 'tag' && needs.build.outputs.signed == 'true'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tabkiosk-${{ needs.build.outputs.version }}
+          path: out
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          SHA=$(cut -d' ' -f1 out/*.apk.sha256)
+          gh release create "$TAG" out/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "TabKiosk ${TAG#v}" \
+            --generate-notes \
+            --notes "SHA-256 de l'APK : \`$SHA\`"

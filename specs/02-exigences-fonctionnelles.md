@@ -185,6 +185,10 @@ Les identifiants ne sont pas réattribués.
 | FR-SYS-07 | L'uptime device et l'uptime app DOIVENT être distingués | P2 | Fait | Deux champs explicites | `State` : `uptime`, `appUptime` |
 | FR-SYS-08 | Le démarrage des transports DEVRAIT être idempotent | P1 | Fait | Ouvrir les réglages ne coupe pas MQTT | `KioskService.ensureTransports` (empreinte) |
 | FR-SYS-09 | L'APK DEVRAIT pouvoir être mis à jour par HTTP/MQTT sans perdre le device owner | P2 | À recetter | APK même signature ⇒ installé, app relancée ; autre signature ⇒ refus | `Updater`, commande `update` (FEAT-015) |
+| FR-SYS-10 | L'app DEVRAIT lire un manifeste de mise à jour (`ota_manifest_url`) au démarrage du service, toutes les `ota_check_hours` heures et sur commande `checkUpdate`, et exposer la dernière version disponible dans l'état | P2 | Planifié | Manifeste 0.3.4 publié puis `checkUpdate` ⇒ `latestVersion:"0.3.4"`, `updateAvailable:true` ; manifeste injoignable ou invalide ⇒ `lastError` renseigné, dernière version connue conservée, aucune installation | FEAT-035 |
+| FR-SYS-11 | `update` sans `url` DEVRAIT installer la version annoncée par le manifeste, avec les mêmes contrôles que FR-SYS-09 et un `sha256` obligatoire | P2 | Planifié | `{"cmd":"update"}` ⇒ version du manifeste installée ; aucune version plus récente connue ⇒ `400 no update available` | FEAT-035 |
+| FR-SYS-12 | Une entité Home Assistant `update` DEVRAIT afficher la version installée et la version disponible, les notes et la progression, et lancer l'installation | P2 | Planifié | Carte « Mise à jour disponible » dans HA ; **Installer** ⇒ OTA ; après redémarrage, l'entité indique la nouvelle version et plus de mise à jour | FEAT-035 |
+| FR-SYS-13 | L'app NE DOIT PAS installer d'elle-même une version détectée : l'installation reste déclenchée par une personne (HA, HTTP ou MQTT) | P1 | Planifié | Manifeste plus récent publié, 24 h sans action ⇒ version installée inchangée | FEAT-035 |
 
 ## Pages locales et bridge
 

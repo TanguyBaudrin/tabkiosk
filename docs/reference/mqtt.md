@@ -85,7 +85,7 @@ Même contenu que `GET /api/state` (voir [API HTTP](api-http.md#état)).
   "mqtt": true,
   "mqttTopic": "tabkiosk/tab-a1b2c3",
   "webview": "70.0.3538.110",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "lastError": "",
   "uptime": 12345,
   "appUptime": 3600

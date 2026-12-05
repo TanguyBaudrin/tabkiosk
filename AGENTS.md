@@ -97,6 +97,9 @@ Flux : `HTTP` (thread NanoHTTPD) et `MQTT` (thread Paho) → **thread principal*
 - **Ne pas exposer le port 8080 hors LAN** et ne pas désactiver le token.
 - **Ne pas committer** `keystore/`, `keystore.properties`, `.android-sdk/`, `.android/`,
   `local.properties`, `app/build/`, `.gradle/`.
+- **CI** (`.github/workflows/build.yml`) : signe avec les secrets `KEYSTORE_*`/`KEY_*` et refuse tout
+  certificat ≠ `EXPECTED_CERT_SHA256`. Ne jamais modifier cette empreinte ni afficher les secrets ;
+  un tag `v*` doit être égal à `v<versionName>` et publie une GitHub Release (source OTA).
 - **Ne pas perdre le keystore** : avec le device owner actif, une signature différente rend la
   tablette non mettable à jour sans réinitialisation d'usine.
 - **Ne pas retirer le device owner à la légère** : c'est irréversible sans factory reset.
@@ -118,7 +121,7 @@ Flux : `HTTP` (thread NanoHTTPD) et `MQTT` (thread Paho) → **thread principal*
 - Ne pas remplacer `file:///android_asset/` par un serveur HTTP local pour les pages embarquées :
   la page de statut doit s'afficher même si le service n'est pas prêt.
 
-## État actuel (v0.3.2, recette sur appareil en attente)
+## État actuel (v0.3.3, recette sur appareil en attente)
 
 **Implémenté :** WebView kiosque, réglages PIN, HTTP + MQTT, device owner, boot/watchdog, écran,
 luminosité, playlist (retirée en v0.3.1), pages locales, JS bridge, screenshot, TTS/bip. v0.2.0 : API fail-closed,
@@ -134,15 +137,17 @@ v0.3.1 : barre de 5 raccourcis à gauche avec favicons (`ShortcutBar`, `FaviconC
 reconnexion via `KioskService.discoveryChanged`) ; playlist supprimée (commandes, réglages, état, entité HA).
 v0.3.2 : profils de navigation (`Profiles`, `ProfileManager`), bouton de profil en bas de la barre,
 commandes `profile`/`setProfile`/`deleteProfile`, état `profile`/`profiles`, `select` HA.
+v0.3.3 : build de recette OTA ; `CAMERA`/`RECORD_AUDIO` retirées du manifeste (TD-008).
 
 **Non implémenté :** voix (Porcupine + Vosk FR — phase 4), réveil caméra/mouvement, tests
-instrumentés (seuls des tests JVM de validation existent). Les permissions `CAMERA` et `RECORD_AUDIO` sont
-déclarées pour la suite mais inutilisées.
+instrumentés (seuls des tests JVM de validation existent). Les permissions `CAMERA` et `RECORD_AUDIO` ont été
+retirées en v0.3.3 : les réintroduire avec la fonction qui les utilise.
+**Planifié :** FEAT-035 (v0.3.4), mise à jour depuis Home Assistant par manifeste (voir `specs/`).
 
 **Limites à garder en tête :** WebView d'Android 8.1 non corrigée, capture par dessin logiciel
 (parfois noire), watchdog inexact de 5 min, HTTP en clair. Voir `docs/explication/limites.md`.
 
-**Statut :** v0.2.0 recettée (`Fait`). Les FEAT des v0.3.0, v0.3.1 et v0.3.2 sont `À recetter` dans
+**Statut :** v0.2.0 recettée (`Fait`). Les FEAT des v0.3.0 à v0.3.3 sont `À recetter` dans
 `specs/06-backlog.md` (sections « Statut v0.3.x ») : ne pas les passer `Fait` sans test sur la Tab A.
 Tests JVM : `mise exec -- ./gradlew :app:testReleaseUnitTest` (logique pure uniquement).
 Ne jamais journaliser de token, mot de passe ou PIN dans `KioskLog` (exposé par `/api/logs`).

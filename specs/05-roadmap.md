@@ -15,6 +15,7 @@
 | **v0.1.0** | Socle | Kiosque, HTTP/MQTT, device owner, pages locales | — |
 | **v0.2.0** | Fiabilité et sécurité | Fermer les P0/P1, supprimer les crashes et reconnexions | v0.1.0 |
 | **v0.3.0** | Exploitation | OTA, supervision, découverte HA, confort terrain | v0.2.0 |
+| v0.3.1-v0.3.4 | Raccourcis, profils, recette OTA, mise à jour depuis HA | Voir sections | v0.3.0 |
 | **v0.4.0** | Voix locale | Mot-clé + commandes hors-ligne | v0.2.0 |
 | **v1.0.0** | Stable | Tests, CI, licences, soak 7 jours, release | v0.3.0, v0.4.0 |
 
@@ -137,6 +138,37 @@ leurs identifiants ; tous les autres réglages restent communs.
 1. FR-PRF-01 à FR-PRF-08 vérifiées sur la Tab A.
 2. Bascule ≤ 5 s, lock task conservé, aucun lanceur visible.
 3. Sessions d'avant la mise à jour retrouvées dans « Commun ».
+
+## v0.3.3 — Build de recette OTA (code livré, recette en attente)
+
+**État (2026-12-05) :** build release OK (`versionName 0.3.3`, `versionCode 6`), 25 tests JVM
+verts. Seul changement fonctionnel : `TD-008` (`CAMERA`, `RECORD_AUDIO` et les `uses-feature`
+caméra/micro retirés du manifeste). Sert d'APK cible pour recetter FEAT-015 depuis 0.3.2.
+
+**Critères de sortie :**
+
+1. OTA 0.3.2 → 0.3.3 par `update` : installée sans confirmation, device owner et lock task conservés.
+2. Refus vérifiés : APK debug (`signature mismatch`), mauvais `sha256`, retour à 0.3.2 (`downgrade refused`).
+3. `aapt2 dump badging` : aucune permission `CAMERA`/`RECORD_AUDIO`.
+
+## v0.3.4 — Mise à jour depuis Home Assistant (planifié)
+
+**Objectif :** voir qu'une nouvelle version existe et l'installer d'un clic dans Home Assistant,
+sans saisir d'URL ni d'empreinte.
+
+**Périmètre :**
+
+- `FEAT-035` manifeste de mise à jour (`ota_manifest_url`, `ota_check_hours`), commande
+  `checkUpdate`, `update` sans argument, état `latestVersion`/`updateAvailable`, entité HA
+  `update` + bouton « Rechercher une mise à jour », génération du manifeste au build.
+
+**Dépend de :** recette FEAT-015 (v0.3.3) : FEAT-035 réutilise `Updater` tel quel.
+
+**Critères de sortie :**
+
+1. FR-SYS-10 à FR-SYS-13 vérifiées sur la Tab A.
+2. OTA 0.3.4 → 0.3.5 lancée depuis la carte HA, device owner conservé.
+3. Aucune installation sans action humaine.
 
 ## v0.4.0 — Voix locale
 

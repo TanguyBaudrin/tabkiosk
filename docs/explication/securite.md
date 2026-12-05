@@ -117,9 +117,8 @@ Une page distante peut lire `state()` et `version()` (non sensibles) mais pas en
 
 - `android:allowBackup="false"` : pas de sauvegarde cloud des réglages.
 - Aucune permission de stockage, de localisation ou de contacts.
-- `CAMERA` et `RECORD_AUDIO` sont déclarées pour la feuille de route (réveil caméra, voix) mais
-  **ne sont pas utilisées** à ce jour. Les retirer est un durcissement légitime tant que ces
-  fonctions n'existent pas.
+- Aucune permission caméra ni micro : `CAMERA` et `RECORD_AUDIO` ont été retirées en v0.3.3
+  (moindre privilège). Elles reviendront avec la fonction qui en a besoin (voix, réveil caméra).
 
 ## Points de vigilance
 

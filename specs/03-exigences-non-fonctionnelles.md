@@ -53,7 +53,7 @@ Environnement de référence : build release signé, tablette chargée, Wi-Fi 5 
 | NFR-SEC-03 | Injection JS désactivée par défaut | `allow_js = false` | Fait |
 | NFR-SEC-04 | Bridge JS limité aux pages locales | 0 commande depuis une page distante | Fait |
 | NFR-SEC-05 | Aucune sauvegarde cloud | `allowBackup=false` | Fait |
-| NFR-SEC-06 | Principe du moindre privilège | Aucune permission inutilisée | Partiel (CAMERA, RECORD_AUDIO) |
+| NFR-SEC-06 | Principe du moindre privilège | Aucune permission inutilisée | À recetter (`CAMERA`, `RECORD_AUDIO` retirées en v0.3.3, TD-008) |
 | NFR-SEC-07 | Aucun secret dans les logs | Token et mot de passe jamais loggés | Fait (`KioskLog` : ni token, ni mot de passe, ni PIN ; URL sans requête) |
 | NFR-SEC-08 | TLS MQTT disponible | `ssl://` avec validation standard | À recetter (CA privée et certificat client, FEAT-018) |
 | NFR-SEC-09 | Comparaison de token résistante au timing | Temps constant | Fait (`MessageDigest.isEqual`, avancé de FEAT-017) |
@@ -87,7 +87,7 @@ Environnement de référence : build release signé, tablette chargée, Wi-Fi 5 
 | NFR-MAINT-04 | Spécifications et backlog à jour | Ce dossier | Fait (initialisé) |
 | NFR-MAINT-05 | Tests unitaires | Routeur, raccourcis, profils, validation | Partiel (TD-001 : 25 tests JVM de validation, `Shortcuts` et `Profiles`, `testReleaseUnitTest` ; routeur non couvert) |
 | NFR-MAINT-06 | Tests instrumentés API 27 | Émulateur + appareil | À faire (TD-002) |
-| NFR-MAINT-07 | Intégration continue | Build APK à chaque push | Planifié (TD-003) |
+| NFR-MAINT-07 | Intégration continue | Build APK à chaque push | À recetter (TD-003, `.github/workflows/build.yml`) |
 | NFR-MAINT-08 | Licence des dépendances documentée | NanoHTTPD (BSD), Paho (EPL/EDL) | À faire (TD-009) |
 
 ## Observabilité

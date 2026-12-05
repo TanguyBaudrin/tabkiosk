@@ -37,6 +37,7 @@ et une page ne mélange pas plusieurs besoins.
 - [Utiliser des profils de navigation](how-to/utiliser-des-profils.md)
 - [Utiliser les pages locales](how-to/utiliser-les-pages-locales.md)
 - [Mettre à jour l'application](how-to/mettre-a-jour-lapplication.md)
+- [Publier une version (GitHub Actions)](how-to/publier-une-version.md)
 - [Mettre à jour le WebView système](how-to/mettre-a-jour-webview.md)
 - [Sortir du mode kiosque](how-to/sortir-du-mode-kiosque.md)
 - [Dépanner](how-to/depanner.md)

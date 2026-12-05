@@ -88,7 +88,7 @@ curl -s -H "X-Token: $TOKEN" "$KIOSK/api/state" | python3 -m json.tool
   "mqtt": true,
   "mqttTopic": "tabkiosk/tab-a1b2c3",
   "webview": "70.0.3538.110",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "lastError": "",
   "uptime": 12345,
   "appUptime": 3600

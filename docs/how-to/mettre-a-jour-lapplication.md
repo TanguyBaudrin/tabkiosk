@@ -80,6 +80,9 @@ Le `sha256` est facultatif mais recommandé si l'URL est en `http://`.
 Sans device owner, Android affiche une demande de confirmation : il faut alors toucher
 **Installer** sur la tablette.
 
+Avec la CI, l'APK d'une GitHub Release sert directement de source OTA (URL publique, empreinte
+dans le fichier `.sha256`) : voir [Publier une version](publier-une-version.md#3-installer-la-release-sur-la-tablette-ota).
+
 ### Alternatives
 
 - **adb Wi-Fi** (Android 8.1 le supporte) :
