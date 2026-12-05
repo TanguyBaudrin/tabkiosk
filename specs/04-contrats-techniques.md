@@ -359,7 +359,7 @@ Fichier `SharedPreferences` **`kiosk`**. Les clés sont stables : aucune migrati
 | `wake_word` | string | `hey jarvis` | 1-4 mots, `[\p{L}' -]`, normalisé en minuscules ; ancienne valeur `ok tablette` effacée au démarrage |
 | `voice_grammar` | string | grammaire par défaut (15 phrases) | `VoiceGrammar.parse` sans erreur : ≤ 50 phrases, ≤ 64 car., `[\p{L}' -]`, uniques ; `| {JSON}` facultatif |
 | `voice_confidence` | int | `70` | 0-100 (% de confiance minimale par mot) |
-| `voice_reply` | bool | `false` | FEAT-030 ; pour un minuteur, répète la durée comprise |
+| `voice_reply` | bool | `false` | FEAT-030 ; pour un minuteur, répète la durée comprise ; formule tirée parmi ≥ 10 variantes par action (FEAT-038) |
 | `voice_timers` | bool | `true` | FEAT-037 : ajoute les phrases de minuteur intégrées (`TimerGrammar`, ~320) à la grammaire |
 | `voice_model_url` | string | `https://alphacephei.com/vosk/models/vosk-model-small-fr-0.22.zip` | `http(s)` ; vide ⇒ défaut |
 | `voice_model_sha256` | string | `cabf6180e177eb9b3a9a9d43a437bd5e549f3a7d09525e5d69a3fed787be12ad` | 64 hex ; vide ⇒ défaut |
@@ -400,7 +400,13 @@ lister dans `missingWords`. Départ = début (`minuteur`, `minuteur de`, `lance 
 quarts d'heure, 1-4 h, 1 h ¼, 1 h ½, 2 h ½) ⇒ `{"cmd":"timer","action":"start","seconds":N}`.
 Pause, reprise, arrêt : `pause`, `pause minuteur`, `minuteur en pause`,
 `mets le minuteur en pause` ; `reprends|relance|continue le minuteur` ; `stop`, `stop minuteur`,
-`arrête|annule le minuteur`. Réponse TTS propre à la phrase (`Phrase.reply`) si `voice_reply`.
+`arrête|annule le minuteur`. Réponse TTS propre à la phrase (`Phrase.reply`, un `Replies.Reply`) si `voice_reply`.
+
+Réponses parlées (FEAT-038) : `Replies` associe à chaque action (confirmation, échec, phrase
+non comprise, départ, pause, reprise, arrêt et fin de minuteur, avec ou sans `label`) au moins
+10 formules courtes, au tutoiement. Le tirage est aléatoire mais n'en reprend aucune des 3
+dernières de la même action. `{s}` reçoit la durée ou le `label` ; « de un/une/1 » est élidé
+(« d'une minute »). Non configurable. La commande `speak` n'est pas concernée.
 
 Cycle : `running` ⇄ `paused` ; `running` → `ringing` à l'échéance (réveil de l'écran, phrase,
 bip toutes les 2 s, tu pendant 6 s après le mot-clé) ; `ringing` → retiré par `stop` ou après

@@ -232,6 +232,7 @@ Décision (2026-12-05) : **Vosk seul** (pas de Porcupine : clé et licence en li
 | FR-VOI-07 | Aucun enregistrement audio NE DOIT être persisté | P0* | Fait | Fichiers audio absents du sandbox | blocs de 100 ms en mémoire (`Voice.listen`) |
 | FR-VOI-08 | Le modèle DOIT être téléchargé à la demande et vérifié par SHA-256 | P1 | Fait | Empreinte fausse ⇒ `error`, rien installé ; APK sans modèle | `VoiceModel` |
 | FR-VOI-09 | Un mot-clé entendu avec une confiance sous le seuil NE DOIT produire aucune réaction | P1 | Fait | « Hier soir, Jarvis et moi… » ⇒ ni événement ni réponse | `VoiceGrammar.decide` (tests JVM) |
+| FR-VOI-10 | Les réponses parlées DEVRAIENT varier : au moins 10 formules par action, sans répéter les 3 dernières | P3 | À recetter | 5 « Hey Jarvis, … » de suite ⇒ 5 réponses différentes ; durée toujours prononcée pour un minuteur | `Replies` (tests JVM), FEAT-038 |
 
 \* P0 dès que la fonctionnalité voix est activée ; sans objet tant que la voix n'existe pas.
 

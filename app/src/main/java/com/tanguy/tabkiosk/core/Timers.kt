@@ -33,7 +33,7 @@ object Timers {
     private const val BEEP_EVERY_MS = 2_000L
     /** Same length as the voice command window: the beeps stop while a command is awaited. */
     private const val HUSH_MS = 6_000L
-    private const val SPEECH_MS = 3_000L
+    private const val SPEECH_MS = 4_000L
     private const val ALARM_REQUEST = 43
 
     private val book = TimerBook()
@@ -143,7 +143,10 @@ object Timers {
         if (ScreenControl.isInteractive(context)) SleepSchedule.onInteraction() else ScreenControl.on(context)
         val t = finished.first()
         val auto = t.label == TimerGrammar.label(t.seconds)
-        Speaker.speak(context, if (auto) "Minuteur de ${TimerGrammar.speech(t.seconds)} terminé" else "Minuteur ${t.label} terminé")
+        Speaker.speak(
+            context,
+            if (auto) Replies.say(Replies.Kind.TIMER_DONE, TimerGrammar.speech(t.seconds)) else Replies.say(Replies.Kind.TIMER_DONE_NAMED, t.label),
+        )
         hushUntil = SystemClock.elapsedRealtime() + SPEECH_MS // let the sentence be heard
     }
 

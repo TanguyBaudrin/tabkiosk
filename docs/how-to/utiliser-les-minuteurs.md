@@ -13,8 +13,8 @@ Depuis FEAT-037. Les minuteurs fonctionnent aussi sans la voix : boutons à l'é
   [Utiliser la voix](utiliser-la-voix.md).
 - **Minuteurs à la voix** est coché dans la section **Voix (hors ligne)** des réglages (c'est le
   cas par défaut, clé `voice_timers`).
-- Conseillé : cocher **Répondre à voix haute**. La tablette répète alors la durée comprise
-  (« Minuteur de quinze minutes ») ; une erreur de reconnaissance (« seize » au lieu de
+- Conseillé : cocher **Répondre à voix haute**. La tablette répète alors la durée comprise,
+  avec une formule qui varie (« Minuteur de quinze minutes », « C'est parti pour quinze minutes ») ; une erreur de reconnaissance (« seize » au lieu de
   « quinze ») se voit tout de suite.
 
 ## 2. Lancer un minuteur
@@ -43,8 +43,8 @@ Pour agir sur un seul minuteur parmi plusieurs : toucher les boutons de sa carte
 
 ## 4. Quand le minuteur sonne
 
-À l'échéance, l'écran se rallume, la carte devient rouge et clignote, la tablette dit
-« Minuteur de 5 minutes terminé » puis bipe toutes les 2 secondes.
+À l'échéance, l'écran se rallume, la carte devient rouge et clignote, la tablette annonce
+la fin (« Minuteur de 5 minutes terminé », « Ton minuteur de 5 minutes a sonné »…) puis bipe toutes les 2 secondes.
 
 Pour arrêter : toucher la carte, ou dire « Hey Jarvis, stop ». Les bips se taisent dès
 « Hey Jarvis » pour que la suite soit entendue.
@@ -59,7 +59,7 @@ curl -s -H "X-Token: $TOKEN" -H "Content-Type: application/json" \
      -d '{"cmd":"timer","action":"start","seconds":600,"label":"Thé"}' "$KIOSK/api/command"
 ```
 
-`label` remplace le nom affiché et prononcé (« Minuteur Thé terminé »). Prévenir quand un
+`label` remplace le nom affiché et prononcé (« Minuteur Thé terminé », « Thé, c'est l'heure »…). Prévenir quand un
 minuteur se termine, par exemple pour faire clignoter une lumière :
 
 ```yaml

@@ -312,14 +312,14 @@ object Voice {
             if (!ok) payload.put("error", outcome.body.optString("error"))
         }
         event(payload)
-        if (ConfigStore(context).voiceReply) Speaker.speak(context, if (ok) phrase.reply ?: "D'accord" else "Je n'ai pas pu le faire")
+        if (ConfigStore(context).voiceReply) Speaker.speak(context, Replies.say(if (ok) phrase.reply ?: Replies.Reply(Replies.Kind.OK) else Replies.Reply(Replies.Kind.FAILED)))
         KioskService.publishNow()
     }
 
     private fun onRejected(context: Context, text: String, confidence: Double) {
         KioskLog.i("voice", "phrase refusée : « $text »")
         event(JSONObject().put("type", "rejected").put("text", text).put("conf", confidence))
-        if (ConfigStore(context).voiceReply) Speaker.speak(context, "Je n'ai pas compris")
+        if (ConfigStore(context).voiceReply) Speaker.speak(context, Replies.say(Replies.Kind.NOT_UNDERSTOOD))
     }
 
     private fun event(payload: JSONObject) = KioskService.event("voice", payload)

@@ -74,6 +74,7 @@ sont définis dans `mise.toml`.
 | `core/TimerBook.kt`, `TimerGrammar.kt`, `Timers.kt` | minuteurs (FEAT-037) : transitions et phrases vocales pures testées JVM ; `Timers` = thread principal, alarme exacte, sonnerie, persistance `timers` |
 | `ui/TimerOverlay.kt` | cartes des minuteurs en haut à droite (décompte, pause, arrêt) |
 | `core/Voice.kt`, `VoiceGrammar.kt`, `VoiceModel.kt` | voix : thread `tabkiosk-voice` (Vosk, `AudioRecord`), décisions pures testées JVM, modèle téléchargé + SHA-256 + vocabulaire |
+| `core/Replies.kt` | réponses parlées (FEAT-038) : ≥ 10 variantes par action, tirage sans répéter les 3 dernières (pur, testé JVM) ; `say` sur le thread principal |
 | `assets/local/*.html` | pages embarquées : `status`, `screensaver`, `offline`, `alert` |
 | `assets/admin/index.html` | interface d'administration web servie par `/admin` (statique, token saisi dans la page, `textContent` seulement) |
 

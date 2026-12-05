@@ -47,8 +47,8 @@ object VoiceGrammar {
         "quelle heure est-il",
     ).joinToString("\n")
 
-    /** [reply] replaces « D'accord » when `voice_reply` is on (built-in timer phrases, FEAT-037). */
-    data class Phrase(val text: String, val command: String?, val reply: String? = null)
+    /** [reply] replaces the generic confirmation when `voice_reply` is on (built-in timer phrases, FEAT-037/038). */
+    data class Phrase(val text: String, val command: String?, val reply: Replies.Reply? = null)
 
     /**
      * User phrases first, then the [builtIn] ones whose text is not already taken: a user

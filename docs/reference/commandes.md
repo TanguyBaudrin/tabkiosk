@@ -287,7 +287,8 @@ Refus (`400`, rien n'est modifié) : `missing action`, `missing seconds`,
 `timer 3 not found`, `id must be a positive integer`, `no running timer`, `no paused timer`,
 `no timer`.
 
-À l'échéance, le minuteur **sonne** : écran réveillé, phrase « Minuteur de 5 minutes terminé »,
+À l'échéance, le minuteur **sonne** : écran réveillé, phrase de fin variable (« Minuteur de 5 minutes terminé »,
+« Ton minuteur de 5 minutes a sonné »…),
 puis un bip toutes les 2 s pendant 2 minutes au plus ; sans `stop`, il est ensuite retiré.
 Les minuteurs sont aussi pilotables à la voix et par les boutons de leur carte à l'écran :
 [Utiliser les minuteurs](../how-to/utiliser-les-minuteurs.md).
