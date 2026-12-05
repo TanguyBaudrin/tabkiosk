@@ -30,6 +30,8 @@ La 0.3.3 est publiée par la CI (Release `v0.3.3`) et **installée par OTA sur l
 | 5 | Compléter les tests JVM (routeur) | Base posée en v0.3.0 | TD-001 |
 
 La v0.4.0 (voix locale) est codée : sa recette sur la Tab A s'ajoute aux recettes v0.3.x (voir « Statut v0.4.0 »).
+L'interface d'administration web (FEAT-036, branche `feat/admin-web`) est codée et testée dans un
+navigateur contre une API simulée : recette sur la Tab A à faire.
 
 ## Statut v0.4.0
 
@@ -202,6 +204,12 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 | FEAT-030 | P3 | S | Réponses TTS optionnelles | Réponse activable, désactivable |
 
 \* P0 dès que la voix est activée.
+
+## Fonctionnalités — v0.4.x (administration web)
+
+| ID | Prio | Eff. | Description | Critère d'acceptation |
+|---|---|---|---|---|
+| FEAT-036 | P2 | M | **À recetter** — Interface d'administration web `/admin` : page statique embarquée (état, pilotage, capture, journaux, réglages), token saisi dans la page, `GET /api/config?defaults=1` | Depuis un PC du LAN : connexion par token, mauvais token refusé, état à jour, `screenOff`/`screenOn`, URL, luminosité, raccourci modifié, capture, journaux, réglage modifié et appliqué, valeur invalide refusée sans effet ; token absent des URL (journaux du serveur) |
 
 ## Dette technique
 

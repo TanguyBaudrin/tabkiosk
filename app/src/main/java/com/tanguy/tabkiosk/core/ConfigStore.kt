@@ -247,8 +247,15 @@ class ConfigStore(context: Context) {
      * Every setting as JSON, keyed by its preference key. Secrets (`http_token`,
      * `mqtt_pass`, `pin`, `mqtt_client_key`, `profile_N_pin`) are only included when [includeSecrets].
      */
-    fun exportJson(includeSecrets: Boolean): JSONObject {
+    fun exportJson(includeSecrets: Boolean, withDefaults: Boolean = false): JSONObject {
         val out = JSONObject().put("_schema", EXPORT_SCHEMA)
+        // FEAT-036: the admin page shows every setting, including the ones never changed.
+        if (withDefaults) {
+            for ((key, value) in DEFAULTS) {
+                if (!includeSecrets && key in SECRETS) continue
+                out.put(key, value)
+            }
+        }
         for ((key, value) in prefs.all) {
             if (key !in EXPORTABLE) continue
             if (!includeSecrets && key in SECRETS) continue
@@ -415,6 +422,26 @@ class ConfigStore(context: Context) {
         } + (1..Profiles.COUNT).flatMap {
             listOf(profileNameKey(it) to String::class, profilePinKey(it) to String::class)
         }
+
+        /**
+         * FEAT-036: value used by the getters when a key was never written. Keys generated at
+         * first start (`device_id`, `http_token`) are always stored, hence absent here.
+         */
+        private val DEFAULTS: Map<String, Any> = mapOf(
+            KEY_START_URL to "", KEY_HTTP_ENABLED to true, KEY_HTTP_PORT to DEFAULT_HTTP_PORT,
+            KEY_MQTT_ENABLED to false, KEY_MQTT_URI to "", KEY_MQTT_USER to "", KEY_MQTT_PASS to "",
+            KEY_MQTT_BASE to "", KEY_LAUNCH_ON_BOOT to true, KEY_KEEP_AWAKE to true,
+            KEY_KIOSK_LOCK to false, KEY_ALLOW_JS to false, KEY_BRIGHTNESS to 200, KEY_PIN to "1234",
+            KEY_VOICE_ENABLED to false, KEY_WAKE_WORD to VoiceGrammar.DEFAULT_WAKE,
+            KEY_URL_WHITELIST to "", KEY_BLOCK_UNINSTALL to false, KEY_SLEEP_START to "",
+            KEY_SLEEP_END to "", KEY_IDLE_SLEEP to 0, KEY_HA_DISCOVERY to false,
+            KEY_HA_PREFIX to DEFAULT_HA_PREFIX, KEY_MQTT_CA to "", KEY_MQTT_CLIENT_CERT to "",
+            KEY_MQTT_CLIENT_KEY to "", KEY_HTTP_RATE_LIMIT to DEFAULT_RATE_LIMIT,
+            KEY_VOICE_GRAMMAR to VoiceGrammar.DEFAULT_GRAMMAR, KEY_VOICE_CONFIDENCE to DEFAULT_VOICE_CONFIDENCE,
+            KEY_VOICE_REPLY to false, KEY_VOICE_MODEL_URL to VoiceModel.DEFAULT_URL,
+            KEY_VOICE_MODEL_SHA to VoiceModel.DEFAULT_SHA256,
+        ) + (1..Shortcuts.COUNT).flatMap { listOf(shortcutUrlKey(it) to "", shortcutLabelKey(it) to "") } +
+            (1..Profiles.COUNT).flatMap { listOf(profileNameKey(it) to "", profilePinKey(it) to "") }
 
         /** FEAT-032: settings of the removed playlist. Purged at start-up, ignored on import. */
         private val RETIRED_KEYS = setOf("playlist", "playlist_dwell", "playlist_autostart")

@@ -81,7 +81,9 @@ reposte via `dispatchOnMain` (attente ≤ 10 s) ; `MqttManager` reposte via
   authentifiées (défaut 60, 0 = illimité) ⇒ `429`, `Retry-After: 60`. `/health` exempté.
 - Auth : `X-Token: <token>` ou `?token=<token>`, comparé en temps constant. **Fail-closed** : si
   le token configuré est vide, toutes les routes protégées DOIVENT répondre `401` (BUG-001).
-- `/health` est la seule route publique.
+- `/health` et `/admin` sont les seules routes publiques. `/admin` sert une page statique sans
+  donnée (FEAT-036) avec CSP stricte, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`,
+  sans CORS ; elle n'est ni authentifiée ni limitée.
 - Réponse JSON UTF-8, `Cache-Control: no-store`, CORS `*`.
 
 ### Routes
@@ -89,6 +91,7 @@ reposte via `dispatchOnMain` (attente ≤ 10 s) ; `MqttManager` reposte via
 | Méthode | Route | Auth | Réponse | Statut |
 |---|---|---|---|---|
 | GET | `/health` | non | `{"ok":true}` | Fait |
+| GET | `/admin`, `/admin/` | non | `text/html` (`assets/admin/index.html`) | À recetter (FEAT-036) |
 | GET | `/` et `/index.html` | oui | `status.html` | Fait |
 | GET | `/local/<page>` | oui | une des 4 pages HTML (liste blanche), sinon `404` | Fait (BUG-012) |
 | GET | `/api/state` | oui | snapshot d'état | Fait |
@@ -97,7 +100,7 @@ reposte via `dispatchOnMain` (attente ≤ 10 s) ; `MqttManager` reposte via
 | GET | `/api/show?url=` | oui | `{"ok":true}`, `400` si absente/refusée, `500` si échec | Fait (BUG-002) |
 | POST | `/api/command` | oui | réponse de commande, statut selon l'issue | Fait |
 | GET | `/api/command?cmd=…` | oui | réponse de commande ; paramètre non scalaire ⇒ `400` | Fait (BUG-016) |
-| GET | `/api/config[?secrets=1]` | oui | `{"ok":true,"config":{…}}`, secrets omis par défaut | À recetter (FEAT-003) |
+| GET | `/api/config[?secrets=1][&defaults=1]` | oui | `{"ok":true,"config":{…}}`, secrets omis par défaut ; `defaults=1` ajoute les valeurs par défaut des clés absentes | À recetter (FEAT-003, FEAT-036) |
 | POST | `/api/config` | oui | `{"ok":true,"applied":[…]}` ou `400` (tout ou rien) | À recetter (FEAT-003) |
 | GET | `/api/screenshot[?scale&format&quality]` | oui | `image/png` / `image/jpeg`, `400` si paramètre invalide, `503` | À recetter (FEAT-012) |
 | OPTIONS | `*` | non | préflight CORS | Fait |
@@ -441,7 +444,8 @@ Appliqué seulement si `dpm.isDeviceOwnerApp(packageName)` :
 
 1. Un seul routeur : HTTP, MQTT et bridge produisent le même effet.
 2. Aucun appel WebView hors du thread principal.
-3. `/health` est la seule route HTTP publique.
+3. `/health` et `/admin` (page statique sans donnée) sont les seules routes HTTP publiques ;
+   aucune route publique ne pilote l'appareil ni ne renvoie de donnée.
 4. Le bridge n'agit que sur une page locale.
 5. Les clés de préférences et topics MQTT restent stables.
 6. L'état MQTT est retenu, le LWT est `offline`.

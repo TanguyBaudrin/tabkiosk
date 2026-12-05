@@ -153,7 +153,8 @@ quelle heure est-il
 Voir [API HTTP — Configuration](api-http.md#configuration-export--import). Toutes les clés
 ci-dessus sont exportables sauf `ha_published` et `active_profile` ; les secrets (`http_token`,
 `mqtt_pass`, `pin`, `mqtt_client_key`, `profile_N_pin`) seulement avec `?secrets=1`. Les données
-de navigation des profils (cookies) ne sont **jamais** exportées.
+de navigation des profils (cookies) ne sont **jamais** exportées. Avec `?defaults=1`, l'export
+complète les clés jamais modifiées par leur valeur par défaut (tableau ci-dessus).
 
 ## Valeurs dérivées
 

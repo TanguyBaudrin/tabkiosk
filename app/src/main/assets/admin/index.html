@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TabKiosk — administration</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1220; --card:#111a2e; --line:rgba(148,163,184,.18); --muted:#94a3b8; --text:#f1f5f9; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; }
+  header h1 { font-size:18px; margin:0; }
+  header .sub { color:var(--muted); }
+  header .spacer { flex:1; }
+  nav { display:flex; gap:4px; flex-wrap:wrap; }
+  nav button { background:none; border:1px solid transparent; color:var(--muted); }
+  nav button.on { color:var(--text); border-color:var(--line); background:var(--card); }
+  main { padding:20px; max-width:1100px; margin:0 auto; }
+  section[hidden] { display:none; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 10px; font-weight:600; }
+  .stack > * + * { margin-top:12px; }
+  dt { color:var(--muted); font-size:12px; }
+  dd { margin:0 0 8px; word-break:break-word; }
+  button, input, select, textarea { font:inherit; color:var(--text); }
+  button { background:#1e293b; border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:#0369a1; border-color:#0369a1; }
+  button.danger { border-color:rgba(239,68,68,.5); color:#fecaca; }
+  button:disabled { opacity:.5; cursor:default; }
+  input, select, textarea { background:#0f172a; border:1px solid var(--line); border-radius:8px; padding:7px 9px; width:100%; }
+  input[type=checkbox] { width:auto; }
+  input[type=range] { padding:0; }
+  textarea { min-height:90px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }
+  label.row { display:grid; grid-template-columns:minmax(180px,260px) 1fr; gap:10px; align-items:start; padding:6px 0; border-bottom:1px dashed var(--line); }
+  label.row span small { display:block; color:var(--muted); font-size:11.5px; }
+  .buttons { display:flex; flex-wrap:wrap; gap:8px; }
+  .inline { display:flex; gap:8px; align-items:center; }
+  .inline > input { flex:1; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); }
+  .pill.ok { color:var(--ok); border-color:rgba(34,197,94,.4); }
+  .pill.warn { color:var(--warn); border-color:rgba(245,158,11,.4); }
+  .pill.err { color:var(--err); border-color:rgba(239,68,68,.4); }
+  pre { background:#0f172a; border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; max-height:60vh; font-size:12px; white-space:pre-wrap; margin:0; }
+  #toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:#1e293b; border:1px solid var(--line); border-radius:8px; padding:9px 14px; max-width:90vw; display:none; z-index:5; }
+  #toast.err { border-color:var(--err); }
+  #login { max-width:420px; margin:12vh auto; }
+  #shot { max-width:100%; border:1px solid var(--line); border-radius:8px; background:#000; min-height:60px; }
+  .muted { color:var(--muted); }
+  fieldset { border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:0 0 14px; }
+  legend { color:var(--accent); padding:0 6px; }
+</style>
+</head>
+<body>
+
+<div id="login" class="card stack">
+  <h2>TabKiosk — administration</h2>
+  <p class="muted">Saisir le token HTTP de la tablette (réglages de la tablette, champ « Token HTTP »). Il reste dans cet onglet et n'est jamais mis dans l'adresse.</p>
+  <input id="token" type="password" autocomplete="current-password" placeholder="Token HTTP">
+  <label class="inline"><input id="remember" type="checkbox"> <span>Se souvenir sur ce navigateur</span></label>
+  <button id="loginBtn" class="primary">Se connecter</button>
+  <p id="loginErr" class="muted"></p>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>TabKiosk</h1>
+    <span id="hdrDevice" class="sub"></span>
+    <span id="hdrState" class="pill"></span>
+    <span class="spacer"></span>
+    <nav id="tabs">
+      <button data-tab="etat" class="on">État</button>
+      <button data-tab="pilotage">Pilotage</button>
+      <button data-tab="capture">Capture</button>
+      <button data-tab="journaux">Journaux</button>
+      <button data-tab="reglages">Réglages</button>
+    </nav>
+    <button id="logout">Se déconnecter</button>
+  </header>
+
+  <main>
+    <section id="tab-etat">
+      <div class="grid" id="stateGrid"></div>
+      <p class="muted">Actualisé toutes les 5 secondes.</p>
+    </section>
+
+    <section id="tab-pilotage" hidden class="stack">
+      <div class="grid">
+        <div class="card stack">
+          <h2>Écran et page</h2>
+          <div class="buttons">
+            <button data-cmd='{"cmd":"screenOn"}'>Allumer</button>
+            <button data-cmd='{"cmd":"screenOff"}'>Éteindre</button>
+            <button data-cmd='{"cmd":"reload"}'>Recharger</button>
+            <button data-cmd='{"cmd":"home"}'>Accueil</button>
+            <button data-cmd='{"cmd":"back"}'>Précédent</button>
+            <button data-cmd='{"cmd":"forward"}'>Suivant</button>
+          </div>
+          <div class="inline"><input id="url" type="url" placeholder="https://…"><button id="showUrl">Afficher</button></div>
+          <label>Luminosité <span id="brightnessVal" class="muted"></span><input id="brightness" type="range" min="1" max="255"></label>
+        </div>
+        <div class="card stack">
+          <h2>Son</h2>
+          <label>Volume <span id="volumeVal" class="muted"></span><input id="volume" type="range" min="0" max="100"></label>
+          <div class="buttons">
+            <button data-cmd='{"cmd":"mute"}'>Couper</button>
+            <button data-cmd='{"cmd":"unmute"}'>Rétablir</button>
+            <button data-cmd='{"cmd":"beep"}'>Bip</button>
+          </div>
+          <div class="inline"><input id="speakText" placeholder="Texte à prononcer"><button id="speak">Dire</button></div>
+        </div>
+        <div class="card stack">
+          <h2>Voix</h2>
+          <p id="voiceInfo" class="muted"></p>
+          <div class="buttons">
+            <button data-cmd='{"cmd":"voice","enabled":true}'>Activer l'écoute</button>
+            <button data-cmd='{"cmd":"voice","enabled":false}'>Couper le micro</button>
+          </div>
+        </div>
+        <div class="card stack">
+          <h2>Profil de navigation</h2>
+          <div class="inline"><select id="profile"></select><button id="profileGo">Basculer</button></div>
+          <p class="muted">Basculer redémarre l'application (~3 s).</p>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <h2>Raccourcis (barre de gauche)</h2>
+        <div id="shortcuts" class="stack"></div>
+      </div>
+
+      <div class="grid">
+        <div class="card stack">
+          <h2>Mise à jour (OTA)</h2>
+          <input id="otaUrl" type="url" placeholder="URL de l'APK">
+          <input id="otaSha" placeholder="SHA-256 (64 caractères hexadécimaux)">
+          <button id="ota">Installer</button>
+          <p id="otaInfo" class="muted"></p>
+        </div>
+        <div class="card stack">
+          <h2>Système</h2>
+          <div class="buttons">
+            <button id="restart">Relancer l'app</button>
+            <button id="reboot" class="danger">Redémarrer la tablette</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-capture" hidden class="stack">
+      <div class="buttons">
+        <button id="shotBtn" class="primary">Capturer</button>
+        <label class="inline"><input id="shotAuto" type="checkbox"> <span>Toutes les 10 s</span></label>
+      </div>
+      <img id="shot" alt="Capture de la page affichée">
+      <p class="muted">Capture logicielle de la page : parfois noire (WebView d'Android 8.1).</p>
+    </section>
+
+    <section id="tab-journaux" hidden class="stack">
+      <div class="buttons">
+        <button id="logsBtn" class="primary">Actualiser</button>
+        <label class="inline"><input id="logsAuto" type="checkbox" checked> <span>Toutes les 5 s</span></label>
+      </div>
+      <pre id="logs"></pre>
+    </section>
+
+    <section id="tab-reglages" hidden class="stack">
+      <p class="muted">Seuls les champs modifiés sont envoyés. Tout est validé avant écriture : une valeur refusée n'enregistre rien. Les transports (HTTP, MQTT) redémarrent si leurs réglages changent. Raccourcis et profils se gèrent dans <b>Pilotage</b> ; le token HTTP sur la tablette.</p>
+      <div id="settingsForm"></div>
+      <div class="buttons">
+        <button id="saveSettings" class="primary">Enregistrer</button>
+        <button id="reloadSettings">Annuler les modifications</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const STORE = "tabkiosk.token";
+  let token = sessionStorage.getItem(STORE) || localStorage.getItem(STORE) || "";
+  let state = null;
+  let config = null;
+  const timers = [];
+
+  // ------------------------------------------------------------------ API
+
+  async function api(path, options) {
+    const opts = Object.assign({ headers: {} }, options || {});
+    opts.headers["X-Token"] = token;
+    if (opts.json !== undefined) {
+      opts.method = opts.method || "POST";
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(opts.json);
+    }
+    const res = await fetch(path, opts);
+    if (res.status === 401) { logout("Token refusé."); throw new Error("unauthorized"); }
+    if (res.status === 429) throw new Error("trop de requêtes : attendre une minute");
+    if (opts.raw) { if (!res.ok) throw new Error("HTTP " + res.status); return res; }
+    let body = {};
+    try { body = await res.json(); } catch (e) { /* empty */ }
+    if (!res.ok || body.ok === false) throw new Error(body.error || ("HTTP " + res.status));
+    return body;
+  }
+
+  async function command(cmd, quiet) {
+    try {
+      const body = await api("/api/command", { json: cmd });
+      if (!quiet) toast("OK : " + cmd.cmd);
+      refreshState();
+      return body;
+    } catch (e) { toast(cmd.cmd + " : " + e.message, true); return null; }
+  }
+
+  function toast(text, error) {
+    const t = $("toast");
+    t.textContent = text;
+    t.className = error ? "err" : "";
+    t.style.display = "block";
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => { t.style.display = "none"; }, error ? 6000 : 2500);
+  }
+
+  // ---------------------------------------------------------------- login
+
+  async function login() {
+    $("loginErr").textContent = "";
+    token = $("token").value.trim();
+    if (!token) return;
+    try {
+      await api("/api/ping");
+    } catch (e) {
+      $("loginErr").textContent = e.message === "unauthorized" ? "Token refusé." : "Échec : " + e.message;
+      return;
+    }
+    sessionStorage.setItem(STORE, token);
+    if ($("remember").checked) localStorage.setItem(STORE, token);
+    $("token").value = "";
+    start();
+  }
+
+  function logout(message) {
+    token = "";
+    sessionStorage.removeItem(STORE);
+    localStorage.removeItem(STORE);
+    timers.splice(0).forEach(clearInterval);
+    $("app").hidden = true;
+    $("login").hidden = false;
+    $("loginErr").textContent = message || "";
+  }
+
+  function start() {
+    $("login").hidden = true;
+    $("app").hidden = false;
+    refreshState();
+    timers.push(setInterval(refreshState, 5000));
+    timers.push(setInterval(() => { if (visible("journaux") && $("logsAuto").checked) refreshLogs(); }, 5000));
+    timers.push(setInterval(() => { if (visible("capture") && $("shotAuto").checked) capture(); }, 10000));
+  }
+
+  // ----------------------------------------------------------------- tabs
+
+  function visible(name) { return !$("tab-" + name).hidden; }
+
+  $("tabs").addEventListener("click", (e) => {
+    const name = e.target.dataset && e.target.dataset.tab;
+    if (!name) return;
+    document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b === e.target));
+    document.querySelectorAll("main > section").forEach((s) => { s.hidden = s.id !== "tab-" + name; });
+    if (name === "journaux") refreshLogs();
+    if (name === "reglages" && !config) loadSettings();
+    if (name === "capture" && !$("shot").src) capture();
+  });
+
+  // ---------------------------------------------------------------- state
+
+  function duration(s) {
+    s = Number(s) || 0;
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    return (d ? d + " j " : "") + h + " h " + m + " min";
+  }
+
+  function card(title, rows) {
+    const c = document.createElement("div");
+    c.className = "card";
+    const h = document.createElement("h2");
+    h.textContent = title;
+    const dl = document.createElement("dl");
+    rows.forEach(([k, v]) => {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v === undefined || v === "" ? "—" : String(v);
+      dl.append(dt, dd);
+    });
+    c.append(h, dl);
+    return c;
+  }
+
+  async function refreshState() {
+    let s;
+    try { s = await api("/api/state"); } catch (e) {
+      $("hdrState").textContent = "injoignable";
+      $("hdrState").className = "pill err";
+      return;
+    }
+    state = s;
+    $("hdrDevice").textContent = s.deviceId + " · v" + s.version;
+    $("hdrState").textContent = s.state;
+    $("hdrState").className = "pill " + (s.state === "online" ? "ok" : "warn");
+    const v = s.voice || {};
+    const grid = $("stateGrid");
+    grid.replaceChildren(
+      card("Écran", [["État", s.screen], ["Luminosité", s.brightness], ["Kiosque verrouillé", s.kioskLock ? "oui" : "non"], ["URL", s.url]]),
+      card("Appareil", [["Batterie", s.battery + " %" + (s.charging ? " (en charge)" : "")], ["Volume", s.volume + " %" + (s.muted ? " (coupé)" : "")], ["Uptime appareil", duration(s.uptime)], ["Uptime app", duration(s.appUptime)]]),
+      card("Réseau", [["IP", s.ip], ["HTTP", s.http], ["MQTT", s.mqtt ? s.mqttTopic : "désactivé"]]),
+      card("Logiciel", [["Version", s.version], ["WebView", s.webview], ["Mise à jour", s.update], ["Dernière erreur", s.lastError]]),
+      card("Profil", [["Actif", s.profile && s.profile.name], ["Profils", (s.profiles || []).map((p) => p.name + (p.pin ? " 🔒" : "")).join(", ")]]),
+      card("Voix", [["Écoute", v.enabled ? "activée" : "désactivée"], ["Statut", v.status], ["Dernière phrase", v.lastText], ["Erreur", v.error], ["Mots inconnus", (v.missingWords || []).join(", ")]]),
+    );
+    // Pilotage widgets, unless the user is dragging a slider.
+    if (document.activeElement !== $("brightness")) { $("brightness").value = s.brightness; $("brightnessVal").textContent = s.brightness; }
+    if (document.activeElement !== $("volume") && s.volume >= 0) { $("volume").value = s.volume; $("volumeVal").textContent = s.volume + " %"; }
+    $("voiceInfo").textContent = v.enabled ? "Écoute activée — " + v.status : "Écoute désactivée";
+    $("otaInfo").textContent = s.update ? "Dernière étape : " + s.update : "";
+    renderProfiles(s);
+    renderShortcuts(s);
+  }
+
+  function renderProfiles(s) {
+    const select = $("profile");
+    if (document.activeElement === select) return;
+    const key = JSON.stringify(s.profiles) + (s.profile && s.profile.index);
+    if (select.dataset.key === key) return;
+    select.dataset.key = key;
+    select.replaceChildren(...(s.profiles || []).map((p) => {
+      const o = document.createElement("option");
+      o.value = p.index; o.textContent = p.name; o.selected = s.profile && p.index === s.profile.index;
+      return o;
+    }));
+  }
+
+  function renderShortcuts(s) {
+    const box = $("shortcuts");
+    if (box.contains(document.activeElement)) return;
+    const key = JSON.stringify(s.shortcuts);
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    const byIndex = {};
+    (s.shortcuts || []).forEach((x) => { byIndex[x.index] = x; });
+    const rows = [];
+    for (let i = 1; i <= 5; i++) {
+      const sc = byIndex[i] || { url: "", label: "" };
+      const row = document.createElement("div");
+      row.className = "inline";
+      const n = document.createElement("span"); n.textContent = i + "."; n.className = "muted";
+      const url = document.createElement("input"); url.type = "url"; url.placeholder = "URL (vide = pas de bouton)"; url.value = sc.url;
+      const label = document.createElement("input"); label.placeholder = "Libellé"; label.maxLength = 24; label.value = sc.label; label.style.maxWidth = "180px";
+      const save = document.createElement("button"); save.textContent = "Enregistrer";
+      save.onclick = () => command({ cmd: "setShortcut", index: i, url: url.value.trim(), label: label.value.trim() }).then(() => { box.dataset.key = ""; });
+      const open = document.createElement("button"); open.textContent = "Afficher"; open.disabled = !sc.url;
+      open.onclick = () => command({ cmd: "shortcut", index: i });
+      row.append(n, url, label, save, open);
+      rows.push(row);
+    }
+    box.replaceChildren(...rows);
+  }
+
+  // ------------------------------------------------------------- pilotage
+
+  document.querySelectorAll("[data-cmd]").forEach((b) => {
+    b.addEventListener("click", () => command(JSON.parse(b.dataset.cmd)));
+  });
+  $("showUrl").onclick = () => command({ cmd: "showUrl", url: $("url").value.trim() });
+  $("brightness").oninput = () => { $("brightnessVal").textContent = $("brightness").value; };
+  $("brightness").onchange = () => command({ cmd: "brightness", value: Number($("brightness").value) }, true);
+  $("volume").oninput = () => { $("volumeVal").textContent = $("volume").value + " %"; };
+  $("volume").onchange = () => command({ cmd: "volume", value: Number($("volume").value) }, true);
+  $("speak").onclick = () => command({ cmd: "speak", text: $("speakText").value });
+  $("profileGo").onclick = () => {
+    if (confirm("Basculer de profil ? L'application redémarre (~3 s).")) command({ cmd: "profile", index: Number($("profile").value) });
+  };
+  $("restart").onclick = () => command({ cmd: "restart" });
+  $("reboot").onclick = () => { if (confirm("Redémarrer la tablette ?")) command({ cmd: "reboot" }); };
+  $("ota").onclick = () => {
+    const url = $("otaUrl").value.trim(), sha = $("otaSha").value.trim().toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(sha)) { toast("Empreinte SHA-256 obligatoire (64 caractères hexadécimaux)", true); return; }
+    if (confirm("Installer cet APK ? La tablette vérifie la signature avant l'installation.")) command({ cmd: "update", url: url, sha256: sha });
+  };
+
+  // -------------------------------------------------------------- capture
+
+  async function capture() {
+    try {
+      const res = await api("/api/screenshot?scale=0.5&format=jpeg&quality=70", { raw: true });
+      const blob = await res.blob();
+      const img = $("shot");
+      if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+      img.dataset.url = URL.createObjectURL(blob);
+      img.src = img.dataset.url;
+    } catch (e) { toast("Capture : " + e.message, true); }
+  }
+  $("shotBtn").onclick = capture;
+
+  // ---------------------------------------------------------------- logs
+
+  async function refreshLogs() {
+    try {
+      const body = await api("/api/logs?limit=200");
+      const pre = $("logs");
+      const atBottom = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 20;
+      pre.textContent = (body.lines || []).join("\n");
+      if (atBottom) pre.scrollTop = pre.scrollHeight;
+    } catch (e) { toast("Journaux : " + e.message, true); }
+  }
+  $("logsBtn").onclick = refreshLogs;
+
+  // ------------------------------------------------------------- settings
+
+  // [key, label, hint, multiline]. Keys absent here are shown in « Autres ».
+  const SECTIONS = [
+    ["Général", [
+      ["device_id", "Identifiant appareil", "Lettres, chiffres, . - _ ; change le topic MQTT"],
+      ["start_url", "URL de démarrage", "Vide = page de statut"],
+      ["launch_on_boot", "Lancer au démarrage"],
+      ["keep_awake", "Garder l'écran allumé"],
+      ["kiosk_lock", "Verrouillage kiosque", "Device owner requis"],
+      ["allow_js", "Autoriser l'injection JS"],
+      ["brightness", "Luminosité", "1-255"],
+      ["block_uninstall", "Bloquer la désinstallation"],
+    ]],
+    ["HTTP", [
+      ["http_enabled", "Serveur HTTP", "Le désactiver coupe aussi cette page"],
+      ["http_port", "Port", "1024-65535"],
+      ["http_rate_limit", "Requêtes par minute et par IP", "0 = illimité"],
+      ["url_whitelist", "Liste blanche d'URLs", "Un hôte par ligne, vide = tout", true],
+    ]],
+    ["MQTT et Home Assistant", [
+      ["mqtt_enabled", "Client MQTT"],
+      ["mqtt_uri", "URI du broker", "tcp://… ou ssl://…"],
+      ["mqtt_user", "Utilisateur"],
+      ["mqtt_base", "Topic de base", "Vide = tabkiosk/<identifiant>"],
+      ["ha_discovery", "Découverte Home Assistant"],
+      ["ha_prefix", "Préfixe de découverte"],
+      ["mqtt_ca", "CA du broker (PEM)", "", true],
+      ["mqtt_client_cert", "Certificat client (PEM)", "", true],
+    ]],
+    ["Veille", [
+      ["sleep_start", "Début de la veille programmée", "HH:MM, vide = aucune"],
+      ["sleep_end", "Fin", "HH:MM"],
+      ["idle_sleep_min", "Veille après inactivité (min)", "0 = jamais"],
+    ]],
+    ["Voix", [
+      ["voice_enabled", "Écoute vocale", "Micro ouvert en permanence"],
+      ["wake_word", "Mot-clé"],
+      ["voice_grammar", "Phrases reconnues", "Une par ligne ; « | » puis commande JSON facultative", true],
+      ["voice_confidence", "Confiance minimale (%)", "0-100"],
+      ["voice_reply", "Répondre à voix haute"],
+      ["voice_model_url", "URL du modèle Vosk"],
+      ["voice_model_sha256", "SHA-256 du modèle"],
+    ]],
+  ];
+  // Managed elsewhere (commands) or never shown.
+  const HIDDEN = /^(_schema|shortcut_\d_(url|label)|profile_\d_(name|pin)|http_token|pin|mqtt_pass|mqtt_client_key)$/;
+  const SECRETS = [
+    ["pin", "PIN des réglages", "Vide = inchangé"],
+    ["mqtt_pass", "Mot de passe MQTT", "Vide = inchangé"],
+    ["mqtt_client_key", "Clé privée client (PEM PKCS#8)", "Vide = inchangée", true],
+  ];
+
+  function field(key, value, multiline, secret) {
+    let input;
+    if (typeof value === "boolean") {
+      input = document.createElement("input"); input.type = "checkbox"; input.checked = value;
+    } else if (typeof value === "number") {
+      input = document.createElement("input"); input.type = "number"; input.value = value;
+    } else if (multiline) {
+      input = document.createElement("textarea"); input.value = secret ? "" : (value || "");
+      input.spellcheck = false;
+      if (key === "voice_grammar") input.rows = 16;
+    } else {
+      input = document.createElement("input"); input.type = secret ? "password" : "text"; input.value = secret ? "" : (value || "");
+      input.autocomplete = "off";
+    }
+    input.dataset.key = key;
+    input.dataset.secret = secret ? "1" : "";
+    return input;
+  }
+
+  function row(key, label, hint, input) {
+    const l = document.createElement("label"); l.className = "row";
+    const s = document.createElement("span"); s.textContent = label;
+    const small = document.createElement("small"); small.textContent = key + (hint ? " — " + hint : "");
+    s.append(small);
+    l.append(s, input);
+    return l;
+  }
+
+  async function loadSettings() {
+    try { config = (await api("/api/config?defaults=1")).config; } catch (e) { toast("Réglages : " + e.message, true); return; }
+    const form = $("settingsForm");
+    const shown = new Set();
+    const blocks = SECTIONS.map(([title, keys]) => {
+      const fs = document.createElement("fieldset");
+      const lg = document.createElement("legend"); lg.textContent = title; fs.append(lg);
+      keys.forEach(([key, label, hint, ml]) => {
+        if (!(key in config)) return;
+        shown.add(key);
+        fs.append(row(key, label, hint, field(key, config[key], ml)));
+      });
+      return fs;
+    });
+    const others = Object.keys(config).filter((k) => !shown.has(k) && !HIDDEN.test(k));
+    if (others.length) {
+      const fs = document.createElement("fieldset");
+      const lg = document.createElement("legend"); lg.textContent = "Autres"; fs.append(lg);
+      others.forEach((k) => fs.append(row(k, k, "", field(k, config[k], typeof config[k] === "string" && config[k].includes("\n")))));
+      blocks.push(fs);
+    }
+    const sec = document.createElement("fieldset");
+    const lg = document.createElement("legend"); lg.textContent = "Secrets (écriture seule)"; sec.append(lg);
+    SECRETS.forEach(([key, label, hint, ml]) => sec.append(row(key, label, hint, field(key, "", ml, true))));
+    blocks.push(sec);
+    form.replaceChildren(...blocks);
+  }
+
+  function readField(input) {
+    if (input.type === "checkbox") return input.checked;
+    if (input.type === "number") return input.value === "" ? NaN : Number(input.value);
+    return input.value;
+  }
+
+  async function saveSettings() {
+    if (!config) return;
+    const changes = {};
+    $("settingsForm").querySelectorAll("[data-key]").forEach((input) => {
+      const key = input.dataset.key;
+      const value = readField(input);
+      if (input.dataset.secret) { if (value !== "") changes[key] = value; return; }
+      if (typeof value === "number" && !Number.isInteger(value)) { changes[key] = value; return; }
+      if (value !== config[key]) changes[key] = value;
+    });
+    const keys = Object.keys(changes);
+    if (!keys.length) { toast("Aucune modification"); return; }
+    if ("http_enabled" in changes && changes.http_enabled === false &&
+        !confirm("Désactiver le serveur HTTP coupera cette page. Continuer ?")) return;
+    try {
+      const body = await api("/api/config", { json: changes });
+      toast("Enregistré : " + (body.applied || keys).join(", "));
+      config = null;
+      setTimeout(loadSettings, 1500);
+    } catch (e) { toast("Refusé, rien n'est enregistré : " + e.message, true); }
+  }
+  $("saveSettings").onclick = saveSettings;
+  $("reloadSettings").onclick = () => { config = null; loadSettings(); };
+
+  // ---------------------------------------------------------------- boot
+
+  $("loginBtn").onclick = login;
+  $("token").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+  $("logout").onclick = () => logout("");
+  if (token) {
+    api("/api/ping").then(start).catch(() => logout(""));
+  }
+})();
+</script>
+</body>
+</html>
