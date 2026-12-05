@@ -117,8 +117,16 @@ Une page distante peut lire `state()` et `version()` (non sensibles) mais pas en
 
 - `android:allowBackup="false"` : pas de sauvegarde cloud des réglages.
 - Aucune permission de stockage, de localisation ou de contacts.
-- Aucune permission caméra ni micro : `CAMERA` et `RECORD_AUDIO` ont été retirées en v0.3.3
-  (moindre privilège). Elles reviendront avec la fonction qui en a besoin (voix, réveil caméra).
+- Micro (`RECORD_AUDIO`, v0.4.0) : utilisé seulement quand **Écoute vocale** est active
+  (désactivée par défaut). Le son reste en mémoire, découpé par blocs de 100 ms passés à Vosk ;
+  rien n'est écrit sur disque ni envoyé. Un point à l'écran signale le micro ouvert ; la commande
+  `voice` et l'interrupteur HA le ferment aussitôt. En device owner, la permission est accordée
+  par politique, sans dialogue. Pas de permission caméra.
+- Modèle vocal : analysé par du code natif, donc **empreinte SHA-256 obligatoire** ; zip borné
+  (300 Mo, 600 Mo décompressé), chemins d'archive contrôlés (pas de « zip slip »).
+- Les phrases reconnues passent par `CommandRouter` : elles ne peuvent rien faire de plus qu'une
+  commande HTTP ou MQTT. Quiconque parle près de la tablette peut dire une phrase de la grammaire :
+  n'y mettre que des commandes sans risque.
 
 ## Points de vigilance
 

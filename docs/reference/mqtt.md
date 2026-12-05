@@ -79,6 +79,7 @@ Même contenu que `GET /api/state` (voir [API HTTP](api-http.md#état)).
   "volume": 40,
   "muted": false,
   "update": "",
+  "voice": {"enabled": true, "status": "listening", "error": "", "lastText": "allume la lumière", "missingWords": []},
   "battery": 87,
   "charging": true,
   "ip": "192.168.1.42",
@@ -109,6 +110,18 @@ Mise à jour OTA (commande `update`) : un événement par étape.
 {"ok":true,"status":"verified","message":"vérifié : 0.3.1 (4)","event":"update","ts":1733000000}
 {"ok":false,"status":"failed","message":"échec : signature mismatch","event":"update","ts":1733000000}
 ```
+
+Voix (v0.4.0) : un événement par mot-clé seul, par phrase reconnue et par phrase refusée.
+
+```json
+{"type":"wake","event":"voice","ts":1733000000}
+{"type":"command","text":"allume la lumière","conf":0.97,"event":"voice","ts":1733000000}
+{"type":"command","text":"recharge la page","conf":1.0,"command":{"cmd":"reload"},"ok":true,"event":"voice","ts":1733000000}
+{"type":"rejected","text":"hey jarvis ferme [unk]","conf":0.95,"event":"voice","ts":1733000000}
+```
+
+`command`/`ok`/`error` ne sont présents que si la phrase a une commande. Un mot-clé entendu avec
+une confiance trop faible ne produit **aucun** événement.
 
 Changement de profil (commande `profile`, `deleteProfile` du profil actif, ou bouton de la
 tablette), publié juste avant le redémarrage de l'app :
@@ -149,6 +162,13 @@ mosquitto_pub -h broker -t tabkiosk/tab-a1b2c3/cmd -m '{"cmd":"profile","name":"
 mosquitto_pub -h broker -t tabkiosk/tab-a1b2c3/cmd -m '{"cmd":"deleteProfile","index":3}'
 ```
 
+Voix : couper ou rouvrir le micro.
+
+```bash
+mosquitto_pub -h "$BROKER" $CREDS -t "$BASE/cmd" -m '{"cmd":"voice","enabled":false}'
+mosquitto_sub -h "$BROKER" $CREDS -t "$BASE/event" | grep '"voice"'
+```
+
 ## Notes
 
 - Les commandes sont exécutées sur le thread principal (accès WebView oblige).
@@ -178,6 +198,8 @@ l'app publie une configuration **retenue** par entité sur
 | `text` | `url` | URL affichée | `url` (255 car. max) | `showUrl` |
 | `button` | `reload` | Recharger | — | `reload` |
 | `button` | `home` | Accueil | — | `home` |
+| `switch` | `voice` | Écoute vocale | `voice.enabled` | `voice` `{"enabled":true\|false}` |
+| `sensor` | `voice_text` | Dernière phrase | `voice.lastText` | — |
 | `sensor` | `app_uptime` | Uptime app | `appUptime` (s) | — |
 | `button` | `shortcut_<n>` | libellé du raccourci, sinon « Raccourci n » | — | `shortcut` `{"index":n}` — un bouton par emplacement configuré |
 | `text` (config) | `shortcut_<n>_url` | Raccourci n : URL | `shortcuts[index=n].url` (255 car. max) | `setShortcut` `{"index":n,"url":…}` — 5 entités, emplacements vides compris |

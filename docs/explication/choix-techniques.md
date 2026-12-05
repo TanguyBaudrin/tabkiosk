@@ -66,6 +66,20 @@ Il impose une réinitialisation d'usine, ce qui est acceptable pour une tablette
 
 L'API HTTP expose aussi `/local/<page>` pour la consultation externe, mais le WebView n'en dépend pas.
 
+## Pourquoi Vosk seul pour la voix ?
+
+- **Hors ligne et sans compte** : Porcupine exige une clé Picovoice et une vérification de
+  licence en ligne ; Vosk (Apache 2.0) n'a besoin que d'un modèle téléchargé une fois.
+- **Un seul moteur** : le modèle français contient « hey » et « jarvis » ; une grammaire réduite
+  suffit pour le mot-clé, et le même modèle comprend ensuite la phrase.
+- **Grammaire fermée** : quelques dizaines de phrases connues se reconnaissent bien mieux qu'une
+  dictée libre avec un petit modèle, et rien d'imprévu n'est exécuté.
+- **Coût** : ~7 Mo d'APK en plus (bibliothèques natives ARM) et un décodage continu. Si le CPU ou
+  les faux déclenchements posent problème sur la Tab A, openWakeWord (modèle `hey_jarvis` déjà
+  entraîné) pourra filtrer le mot-clé devant Vosk.
+- **Modèle hors APK** : 41 Mo téléchargés à la demande, pour que l'APK et les mises à jour OTA
+  restent légers et que la voix ne coûte rien tant qu'elle est désactivée.
+
 ## Pourquoi un service foreground ?
 
 Sur Android 8+, une app en arrière-plan ne peut pas garder un serveur HTTP et une connexion MQTT

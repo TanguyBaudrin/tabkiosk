@@ -79,6 +79,7 @@ curl -s -H "X-Token: $TOKEN" "$KIOSK/api/state" | python3 -m json.tool
   "volume": 40,
   "muted": false,
   "update": "",
+  "voice": {"enabled": true, "status": "listening", "error": "", "lastText": "allume la lumière", "missingWords": []},
   "battery": 87,
   "charging": true,
   "ip": "192.168.1.42",
@@ -102,6 +103,7 @@ curl -s -H "X-Token: $TOKEN" "$KIOSK/api/state" | python3 -m json.tool
 | `volume` | Volume du flux `music`, en %, `-1` si illisible |
 | `muted` | Flux `music` coupé |
 | `update` | État de la dernière mise à jour OTA (`downloading`, `verified`, `installing`, `confirm`, `installed`, `failed`), vide si aucune |
+| `voice` | Écoute vocale (v0.4.0) : `enabled` (réglage), `status` (`off`, `no_permission`, `downloading`, `unpacking`, `loading`, `listening`, `active`, `error`), `error`, `lastText` (dernière phrase reconnue), `missingWords` (mots de la grammaire absents du modèle, phrases ignorées) |
 | `shortcuts` | Raccourcis configurés (emplacements vides absents) : `index` 1-5, `label` (peut être vide), `url` |
 | `profile` | Profil de navigation actif : `index` (0 = Commun) et `name` |
 | `profiles` | Profils existants, « Commun » en premier ; `pin` = un PIN est défini (le PIN lui-même n'est jamais exposé) |
@@ -146,6 +148,18 @@ curl -s -H "X-Token: $TOKEN" -H "Content-Type: application/json" \
 
 La réponse arrive avant le redémarrage (`"restarting":true`) ; l'API est de nouveau joignable
 quelques secondes plus tard. Détails : [`profile`](commandes.md#profile).
+
+### Voix
+
+```bash
+# couper le micro (indicateur éteint aussitôt), puis le rouvrir
+curl -s -H "X-Token: $TOKEN" -H "Content-Type: application/json" \
+     -d '{"cmd":"voice","enabled":false}' "$KIOSK/api/command"
+curl -s -H "X-Token: $TOKEN" "$KIOSK/api/command?cmd=voice&enabled=true"
+```
+
+Grammaire, mot-clé et seuil se changent dans l'écran de réglages ou par import de configuration
+(`voice_grammar`, `wake_word`, `voice_confidence` : voir [Configuration](configuration.md#voix)).
 
 ### Commande en GET
 

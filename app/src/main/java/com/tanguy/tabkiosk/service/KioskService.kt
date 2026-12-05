@@ -21,6 +21,7 @@ import com.tanguy.tabkiosk.core.KioskRuntime
 import com.tanguy.tabkiosk.core.SleepSchedule
 import com.tanguy.tabkiosk.core.Speaker
 import com.tanguy.tabkiosk.core.State
+import com.tanguy.tabkiosk.core.Voice
 import com.tanguy.tabkiosk.net.HttpApiServer
 import com.tanguy.tabkiosk.net.MqttManager
 import fi.iki.elonen.NanoHTTPD
@@ -55,6 +56,8 @@ class KioskService : Service() {
             publish()
             runCatching { SleepSchedule.evaluate(this@KioskService) }
                 .onFailure { KioskLog.e("sleep", it.message ?: "erreur") }
+            // v0.4.0: retries a failed start (model download, microphone) every 5 min.
+            Voice.sync(this@KioskService)
             handler.postDelayed(this, HEARTBEAT_MS)
         }
     }
@@ -76,6 +79,7 @@ class KioskService : Service() {
         )
         Watchdog.schedule(this)
         ensureTransports()
+        Voice.sync(this)
         handler.post(heartbeat)
     }
 
@@ -84,7 +88,10 @@ class KioskService : Service() {
      * configuration changed or the HTTP server is no longer alive (BUG-004).
      */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (::config.isInitialized) ensureTransports()
+        if (::config.isInitialized) {
+            ensureTransports()
+            Voice.sync(this)
+        }
         return START_STICKY
     }
 
@@ -99,6 +106,7 @@ class KioskService : Service() {
         handler.removeCallbacksAndMessages(null)
         runCatching { unregisterReceiver(screenReceiver) }
         stopTransports()
+        Voice.stop()
         Speaker.shutdown()
         KioskLog.w("service", "arrêté")
         if (instance === this) instance = null

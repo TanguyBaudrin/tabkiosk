@@ -40,6 +40,8 @@ Détail des flux : [docs/explication/architecture.md](../docs/explication/archit
 | Connexion / déconnexion Paho | thread dédié `tabkiosk-mqtt-lifecycle`, jamais le principal |
 | `KioskLog` | n'importe lequel (synchronisé) |
 | Téléchargement / installation OTA | thread dédié `tabkiosk-updater` |
+| Voix : modèle, `AudioRecord`, Vosk | thread dédié `tabkiosk-voice` (un seul à la fois) ; résultats repostés sur le principal |
+| `Voice.sync` / `Voice.stop` | principal |
 | `SleepSchedule.evaluate` | principal (heartbeat 30 s) |
 | `UiHolder.ui` lecture/écriture | n'importe lequel (volatile) |
 | `MqttAsyncClient.publish/subscribe` | n'importe lequel (thread-safe) |
@@ -174,7 +176,9 @@ nom d'hôte conservée.
 Si `ha_discovery`, à chaque connexion : une configuration retenue QoS 1 par entité sur
 `<ha_prefix>/<component>/tabkiosk_<deviceId>/<object>/config`. Entités : `sensor/battery`,
 `binary_sensor/charging`, `switch/screen`, `number/brightness`, `number/volume`,
-`text/url`, `button/reload`, `button/home`, `sensor/app_uptime`, et `button/shortcut_<n>` par
+`text/url`, `button/reload`, `button/home`, `switch/voice` (`voice.enabled`, payloads
+`{"cmd":"voice","enabled":true|false}`, `state_on`/`state_off` `ON`/`OFF`), `sensor/voice_text`
+(`voice.lastText`), `sensor/app_uptime`, et `button/shortcut_<n>` par
 raccourci configuré (payload `{"cmd":"shortcut","index":n}`). Les emplacements vides et
 l'entité retirée `switch/playlist` sont toujours publiés vides (retenus) pour être supprimés.
 Entités `text/shortcut_<n>_url` et `text/shortcut_<n>_label` (n = 1-5, `entity_category: config`,
@@ -204,6 +208,10 @@ vide : le topic est toujours publiable (BUG-014).
 L'événement est `ack` si la réponse a `ok:true`, `error` sinon. La mise à jour OTA publie en
 plus un événement `update` par étape : `{ok, status, message, event:"update", ts}`. Une bascule
 de profil publie `{index, name, event:"profile", ts}` avant le redémarrage (FEAT-034).
+La voix publie `{type, text?, conf?, command?, ok?, error?, event:"voice", ts}` : `type` =
+`wake` (mot-clé seul), `command` (phrase de la grammaire ; `command`/`ok`/`error` si elle porte
+une commande) ou `rejected` (mot-clé sûr suivi d'une phrase hors grammaire ou peu sûre). Un
+mot-clé sous le seuil ne publie rien (FR-VOI-09).
 
 `ts` = secondes Unix.
 
@@ -240,6 +248,7 @@ Enveloppe : objet JSON avec `cmd` obligatoire. Une commande inconnue produit
 | `restart` | — | relance l'activité | Fait |
 | `reboot` | — | `dpm.reboot` après 1 s, device owner requis | À recetter (FEAT-004) |
 | `update` | `url`, `sha256` | OTA en arrière-plan, répond `status:"downloading"` | À recetter (FEAT-015) |
+| `voice` | `enabled` | enregistre `voice_enabled`, applique (`Voice.sync`), répond `voice` (objet d'état) | À recetter (FEAT-029) |
 
 ### Validation
 
@@ -261,6 +270,7 @@ Enveloppe : objet JSON avec `cmd` obligatoire. Une commande inconnue produit
 | `speak.text` | non vide |
 | `exitKiosk.pin` | égal au PIN des réglages |
 | `screenOff` | admin actif requis, sinon fallback luminosité |
+| `voice.enabled` | obligatoire (`missing enabled`) ; booléen, ou `true`/`false`/`1`/`0`/`on`/`off` en GET |
 
 Une validation échouée DOIT produire `400` en HTTP et un événement `error` en MQTT, sans effet
 de bord (exception `CommandRouter.InvalidCommand`).
@@ -283,6 +293,7 @@ Identique en HTTP (`/api/state`) et MQTT (`<base>/state`).
 | `volume` | int | Volume du flux `music` en %, `-1` si illisible |
 | `muted` | bool | Flux `music` coupé |
 | `update` | string | Dernière étape OTA, vide si aucune |
+| `voice` | object | `{enabled, status, error, lastText, missingWords}` ; `status` ∈ `off`, `no_permission`, `downloading`, `unpacking`, `loading`, `listening`, `active`, `error` (v0.4.0) |
 | `battery` | int | Pourcentage, `-1` si inconnu |
 | `charging` | bool | En charge |
 | `ip` | string | Première IPv4 non-loopback |
@@ -334,13 +345,40 @@ Fichier `SharedPreferences` **`kiosk`**. Les clés sont stables : aucune migrati
 | `mqtt_client_cert` / `mqtt_client_key` | string | `""` | PEM, ensemble ; clé PKCS#8 ; clé = secret |
 | `http_rate_limit` | int | `60` | 0-10000 |
 | `ha_published` | bool | `false` | Interne, non exporté |
-| `voice_enabled` | bool | `false` | Inutilisé (v0.4.0) |
-| `wake_word` | string | `ok tablette` | Inutilisé (v0.4.0) |
+| `voice_enabled` | bool | `false` | FR-VOI-06 |
+| `wake_word` | string | `hey jarvis` | 1-4 mots, `[\p{L}' -]`, normalisé en minuscules ; ancienne valeur `ok tablette` effacée au démarrage |
+| `voice_grammar` | string | grammaire par défaut (15 phrases) | `VoiceGrammar.parse` sans erreur : ≤ 50 phrases, ≤ 64 car., `[\p{L}' -]`, uniques ; `| {JSON}` facultatif |
+| `voice_confidence` | int | `70` | 0-100 (% de confiance minimale par mot) |
+| `voice_reply` | bool | `false` | FEAT-030 |
+| `voice_model_url` | string | `https://alphacephei.com/vosk/models/vosk-model-small-fr-0.22.zip` | `http(s)` ; vide ⇒ défaut |
+| `voice_model_sha256` | string | `cabf6180e177eb9b3a9a9d43a437bd5e549f3a7d09525e5d69a3fed787be12ad` | 64 hex ; vide ⇒ défaut |
 
 Clés retirées (FEAT-032) : `playlist`, `playlist_dwell`, `playlist_autostart` — effacées au
 démarrage (`ensureDefaults`), ignorées sans erreur à l'import.
 
 Détail utilisateur : [docs/reference/configuration.md](../docs/reference/configuration.md).
+
+## Voix (v0.4.0)
+
+Modèle : zip téléchargé depuis `voice_model_url` (≤ 300 Mo, ≤ 600 Mo décompressé, entrées hors
+du dossier refusées), SHA-256 égal à `voice_model_sha256`, installé dans
+`filesDir/voice/model` (racine ou unique sous-dossier contenant `am/final.mdl`). Vocabulaire
+extrait dans `filesDir/voice/vocab.txt` (`graph/words.txt`, sinon table de symboles OpenFst de
+`graph/Gr.fst`). `filesDir/voice/model.sha256` mémorise l'empreinte installée.
+
+Reconnaissance : 16 kHz mono 16 bits (`VOICE_RECOGNITION`), blocs de 100 ms ; deux
+`Recognizer` à grammaire, mode de fin de phrase `SHORT` :
+
+| Phase | Grammaire | Résultat accepté |
+|---|---|---|
+| Veille | `["<mot-clé>", "<mot-clé> <phrase>"…, "[unk]"]` | texte = mot-clé (⇒ fenêtre) ou mot-clé + phrase |
+| Fenêtre (6 s) | `["<phrase>"…, "[unk]"]` | texte = phrase ; bruit ignoré, fin à 6 s |
+
+Seuil : chaque mot du mot-clé ≥ `voice_confidence` sinon rien ; chaque mot de la phrase ≥ seuil
+sinon `rejected`. Les phrases dont un mot manque au vocabulaire sont retirées
+(`voice.missingWords`) ; un mot-clé hors vocabulaire ⇒ `error`. Nouvel essai après `error` au
+plus toutes les 5 min (heartbeat). Permission `RECORD_AUDIO` : accordée par
+`setPermissionGrantState` en device owner, sinon demandée par l'activité.
 
 ## Pages locales et bridge
 
@@ -413,3 +451,6 @@ Appliqué seulement si `dpm.isDeviceOwnerApp(packageName)` :
 10. Aucun APK installé par OTA s'il n'est pas signé par la clé de l'app installée.
 11. Rien ne crée de WebView ni n'appelle `CookieManager` avant `ProfileManager.applyPending`
     (FEAT-034) ; le PIN d'un profil n'est jamais journalisé, exporté sans `secrets=1`, ni renvoyé.
+12. Voix : l'audio n'est jamais écrit ni envoyé ; le micro n'est ouvert que si `voice_enabled`,
+    et l'indicateur est visible tant qu'il l'est ; un modèle n'est installé qu'avec la bonne
+    empreinte SHA-256 ; une phrase n'agit que par `CommandRouter`.

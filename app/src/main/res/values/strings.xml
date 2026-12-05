@@ -43,4 +43,12 @@
     <string name="settings_profile_delete_msg">Les cookies et sessions de ces profils seront effacés : %1$s</string>
     <string name="settings_profile_delete_ok">Supprimer</string>
     <string name="settings_tls_invalid">Certificat ou clé illisible : %1$s</string>
+    <string name="voice_indicator">Micro ouvert</string>
+    <string name="settings_voice_title">Voix (hors ligne)</string>
+    <string name="settings_voice_hint">Le micro reste ouvert tant que l\'écoute est active (point en haut à droite, rouge après le mot-clé). Le son est analysé sur la tablette et jamais enregistré ni envoyé. Seul le modèle (~41 Mo) est téléchargé, une fois.</string>
+    <string name="settings_voice_wake_invalid">Mot-clé invalide : 1 à 4 mots, lettres uniquement</string>
+    <string name="settings_voice_grammar_invalid">Grammaire invalide : %1$s</string>
+    <string name="settings_voice_confidence_invalid">Seuil invalide : 0 à 100</string>
+    <string name="settings_voice_url_invalid">URL du modèle invalide : http(s) uniquement</string>
+    <string name="settings_voice_sha_invalid">Empreinte SHA-256 invalide : 64 caractères hexadécimaux</string>
 </resources>

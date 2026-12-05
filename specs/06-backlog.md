@@ -29,7 +29,19 @@ La 0.3.3 est publiée par la CI (Release `v0.3.3`) et **installée par OTA sur l
 | 4 | Recetter la mise à jour depuis HA (package du how-to, carte « Mise à jour disponible », **Installer**) | Remplace FEAT-035, aucun code dans l'app | FR-SYS-12 |
 | 5 | Compléter les tests JVM (routeur) | Base posée en v0.3.0 | TD-001 |
 
-Ensuite : v0.4.0 (voix locale) ou v1.0.0 (stabilisation), au choix.
+La v0.4.0 (voix locale) est codée : sa recette sur la Tab A s'ajoute aux recettes v0.3.x (voir « Statut v0.4.0 »).
+
+## Statut v0.4.0
+
+| Réf. | Statut | Livré | Recette sur la Tab A |
+|---|---|---|---|
+| FEAT-025 | À recetter | Mot-clé « hey jarvis » par Vosk (grammaire `mot-clé`, `mot-clé + phrase`, `[unk]`), seuil par mot | Voix activée ⇒ point blanc ; « Hey Jarvis » ⇒ point rouge en ≤ 1 s ; 10 min de conversation/TV sans faux réveil ; « Hier soir, Jarvis et moi… » ⇒ rien |
+| FEAT-026 | À recetter | Vosk FR (`vosk-android` 0.3.75), modèle téléchargé et vérifié (`VoiceModel`), grammaire fermée, fenêtre de 6 s, vocabulaire contrôlé | 30 phrases à 1-2 m, taux noté ; phrase hors grammaire ⇒ `rejected` ; `find /data/data/com.tanguy.tabkiosk -name "*.wav" -o -name "*.pcm"` vide ; seul le zip passe sur le réseau |
+| FEAT-027 | À recetter | Point en haut à droite : blanc micro ouvert, rouge fenêtre de commande | Visible sur toutes les pages, y compris pendant une bascule de profil ; disparaît à `voice false` |
+| FEAT-028 | À recetter | Événement `voice` (`wake`, `command`, `rejected`) | `mosquitto_sub …/event` : un événement par phrase ; automatisation HA de l'how-to déclenchée |
+| FEAT-029 | À recetter | Réglages (écoute, mot-clé, grammaire, seuil, modèle), commande `voice`, `switch/voice` et `sensor/voice_text` HA, état `voice`, permission micro (device owner ou dialogue) | Off au premier lancement ; `voice false` ⇒ micro fermé < 1 s ; grammaire modifiée ⇒ relance sans retéléchargement ; mot inconnu ⇒ listé dans `missingWords` ; mauvais SHA ⇒ `error` |
+| FEAT-030 | À recetter | `voice_reply` : « D'accord », « Je n'ai pas pu le faire », « Je n'ai pas compris » | Réponse audible, aucune auto-détection du mot-clé par la TTS |
+| TD-001 | Partiel | +9 tests JVM (`VoiceGrammar` : grammaire, décisions dont cas mesurés avec le vrai modèle, table de symboles) | `testReleaseUnitTest` vert (34 tests) |
 
 ## Statut v0.3.3
 
@@ -182,11 +194,11 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 
 | ID | Prio | Eff. | Description | Critère d'acceptation |
 |---|---|---|---|---|
-| FEAT-025 | P2 | L | Mot-clé Porcupine local | Mot-clé détecté ≤ 1 s, aucun réseau |
+| FEAT-025 | P2 | L | Mot-clé local « hey jarvis » (Vosk seul ; Porcupine écarté le 2026-12-05) | Mot-clé détecté ≤ 1 s, aucun réseau |
 | FEAT-026 | P2 | L | Vosk FR à grammaire fermée | 30 phrases reconnues, aucune persistance audio |
 | FEAT-027 | P0* | S | Indicateur d'écoute | Voyant visible pendant l'écoute |
 | FEAT-028 | P2 | S | Publication des transcriptions | Événement `voice` horodaté sur `<base>/event` |
-| FEAT-029 | P2 | M | Réglages voix (off par défaut, seuil, grammaire) | Option off au premier lancement, réglages persistants |
+| FEAT-029 | P2 | M | Réglages voix (off par défaut, seuil, grammaire, modèle), commande `voice`, entités HA | Option off au premier lancement, réglages persistants |
 | FEAT-030 | P3 | S | Réponses TTS optionnelles | Réponse activable, désactivable |
 
 \* P0 dès que la voix est activée.
@@ -202,7 +214,7 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 | TD-005 | P2 | M | Journalisation structurée (niveaux, ring buffer) | Logs exploitables sans `adb` |
 | TD-006 | P2 | M | Modèle de commandes typé (sealed classes) | Validation centralisée, pas de `when` sur strings |
 | TD-007 | P2 | M | Interfaces de transport + injection légère | Routeur testable sans HTTP/MQTT |
-| TD-008 | P1 | S | Retirer `CAMERA`/`RECORD_AUDIO` tant que la voix n'existe pas | Manifest sans permission inutilisée — **Fait** (v0.3.3) |
+| TD-008 | P1 | S | Retirer `CAMERA`/`RECORD_AUDIO` tant que la voix n'existe pas (`RECORD_AUDIO` revenue avec la voix en v0.4.0) | Manifest sans permission inutilisée — **Fait** (v0.3.3) |
 | TD-009 | P2 | S | Licences tierces (NanoHTTPD BSD, Paho EPL/EDL) | `THIRD-PARTY.md` présent |
 | TD-010 | P2 | S | Versioning et `CHANGELOG.md` | Chaque version documentée — **À recetter** (release-please, `version.txt`, `CHANGELOG.md` ; première PR de release à observer) |
 | TD-011 | P2 | M | Passe accessibilité des réglages | Libellés, focus, tailles tactiles |

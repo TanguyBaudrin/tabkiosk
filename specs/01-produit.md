@@ -52,7 +52,7 @@ le serveur domotique est indisponible.
 | UC-07 | Vérifier l'état | Admin | `GET /api/state` ou topic `state` | URL, écran, batterie, IP, erreurs |
 | UC-08 | Redémarrer après plantage | Système | Watchdog ou reboot | Application revenue au premier plan |
 | UC-09 | Configurer sans réinstaller | Admin | 5 taps + PIN → réglages | Nouvelle config appliquée |
-| UC-10 | Parler à la tablette (phase 4) | Habitant | Mot-clé « ok tablette » puis commande | Texte reconnu publié en MQTT |
+| UC-10 | Parler à la tablette (v0.4.0) | Habitant | Mot-clé « hey jarvis » puis phrase d'une grammaire fermée | Commande locale et/ou texte reconnu publié en MQTT |
 
 ## Périmètre
 

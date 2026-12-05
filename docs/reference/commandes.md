@@ -54,6 +54,7 @@ un refus répond `400` et une exception `500` ; en MQTT, les deux produisent un 
 | `restart` | — | Relance l'activité kiosque |
 | `reboot` | — | Redémarre la tablette (device owner requis) |
 | `update` | `url` (string, obligatoire), `sha256` | Télécharge et installe un nouvel APK |
+| `voice` | `enabled` (bool, obligatoire) | Active ou coupe l'écoute vocale ; `false` ferme le micro aussitôt |
 
 ## Détails
 
@@ -245,6 +246,21 @@ Le suivi passe par le champ d'état `update` (`downloading`, `verified`, `instal
 Une seule mise à jour à la fois ; une seconde demande est refusée (`update already running`).
 Pas à pas : [Mettre à jour l'application](../how-to/mettre-a-jour-lapplication.md).
 
+### `voice`
+
+```json
+{"cmd":"voice","enabled":true}
+```
+
+Enregistre `voice_enabled` et applique aussitôt : `false` ferme le micro (indicateur éteint),
+`true` télécharge le modèle s'il manque puis ouvre le micro. Répond
+`{"ok":true,"voice":{…}}` (même objet que le champ d'état `voice`). En GET, `enabled=true`/`false`
+(ou `1`/`0`, `on`/`off`). Sans `enabled` ⇒ `400 missing enabled`.
+
+Les phrases reconnues exécutent leur commande par le **même routeur** que HTTP et MQTT : une
+commande vocale refusée l'aurait été aussi par HTTP. Pas à pas :
+[Utiliser la voix](../how-to/utiliser-la-voix.md).
+
 ### `screenOff`
 
 Nécessite que l'administrateur d'appareil soit actif. Sinon, la luminosité est baissée au minimum
@@ -268,6 +284,9 @@ En cas de JSON invalide, de validation refusée ou d'exception :
 ```json
 {"ok":false,"error":"unknown command: foo","event":"error","ts":1733000000}
 ```
+
+La voix publie un événement `voice` (mot-clé, phrase reconnue ou refusée) : voir
+[MQTT — Événements](mqtt.md#événements).
 
 Un changement de profil publie aussi, juste avant le redémarrage :
 

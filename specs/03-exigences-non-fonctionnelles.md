@@ -24,13 +24,15 @@ Environnement de référence : build release signé, tablette chargée, Wi-Fi 5 
 |---|---|---|---|
 | NFR-PERF-01 | Démarrage à froid jusqu'au dashboard | ≤ 10 s | À mesurer |
 | NFR-PERF-02 | Empreinte mémoire de l'app | ≤ 250 Mo PSS | À mesurer |
-| NFR-PERF-03 | Taille de l'APK release | ≤ 2 Mo | Fait (~810 Ko en v0.3.0) |
+| NFR-PERF-03 | Taille de l'APK release | ≤ 8 Mo (≤ 2 Mo jusqu'en v0.3.x) | Fait (~7,5 Mo en v0.4.0 : bibliothèques natives Vosk ARM 32 et 64 bits ; ~810 Ko en v0.3.x) |
 | NFR-PERF-04 | Latence d'une commande LAN | ≤ 1 s (p95) | À mesurer |
 | NFR-PERF-05 | Latence de `/api/state` | ≤ 200 ms | À mesurer |
 | NFR-PERF-06 | Heartbeat d'état | 30 s ± 5 s | Fait |
 | NFR-PERF-07 | Page locale (statut/veille) | 30 fps sur la Tab A | À mesurer |
 | NFR-PERF-08 | Build release à froid | ≤ 2 min | Fait (~1 min) |
 | NFR-PERF-09 | Bascule de profil (appui → page du nouveau profil) | ≤ 5 s | À mesurer (FEAT-034) |
+| NFR-PERF-10 | Voix : fin de « Hey Jarvis » → point rouge | ≤ 1 s | À mesurer (v0.4.0 ; ~1,4 s mesuré sur PC avant le mode de fin de phrase « court ») |
+| NFR-PERF-11 | Voix active : CPU et mémoire | heartbeat 30 s tenu, WebView fluide, PSS ≤ 250 Mo | À mesurer (v0.4.0) |
 
 ## Fiabilité
 
@@ -53,7 +55,7 @@ Environnement de référence : build release signé, tablette chargée, Wi-Fi 5 
 | NFR-SEC-03 | Injection JS désactivée par défaut | `allow_js = false` | Fait |
 | NFR-SEC-04 | Bridge JS limité aux pages locales | 0 commande depuis une page distante | Fait |
 | NFR-SEC-05 | Aucune sauvegarde cloud | `allowBackup=false` | Fait |
-| NFR-SEC-06 | Principe du moindre privilège | Aucune permission inutilisée | Fait (`CAMERA`, `RECORD_AUDIO` retirées en v0.3.3, TD-008) |
+| NFR-SEC-06 | Principe du moindre privilège | Aucune permission inutilisée | Fait (`CAMERA` retirée en v0.3.3 ; `RECORD_AUDIO` revenue en v0.4.0 pour la voix, utilisée seulement si elle est activée) |
 | NFR-SEC-07 | Aucun secret dans les logs | Token et mot de passe jamais loggés | Fait (`KioskLog` : ni token, ni mot de passe, ni PIN ; URL sans requête) |
 | NFR-SEC-08 | TLS MQTT disponible | `ssl://` avec validation standard | À recetter (CA privée et certificat client, FEAT-018) |
 | NFR-SEC-09 | Comparaison de token résistante au timing | Temps constant | Fait (`MessageDigest.isEqual`, avancé de FEAT-017) |
@@ -129,8 +131,8 @@ Environnement de référence : build release signé, tablette chargée, Wi-Fi 5 
 |---|---|---|---|
 | NFR-PRIV-01 | Aucune télémétrie | 0 requête sortante non configurée | Fait |
 | NFR-PRIV-02 | Aucun compte | Aucune connexion Google | Fait |
-| NFR-PRIV-03 | Aucune donnée audio persistée | 0 fichier audio | Sans objet (voix non implémentée) |
-| NFR-PRIV-04 | Indicateur d'écoute visible | Voyant pendant l'écoute | Planifié (FEAT-027) |
+| NFR-PRIV-03 | Aucune donnée audio persistée | 0 fichier audio | À recetter (v0.4.0 : audio en mémoire uniquement) |
+| NFR-PRIV-04 | Indicateur d'écoute visible | Voyant pendant l'écoute | À recetter (FEAT-027) |
 | NFR-PRIV-05 | Mot de passe MQTT non exposé | Jamais dans l'état ou les logs | Fait (état), à garantir avec les logs |
 
 ## Légal et distribution

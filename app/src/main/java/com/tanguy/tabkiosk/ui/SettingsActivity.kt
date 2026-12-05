@@ -22,6 +22,8 @@ import com.tanguy.tabkiosk.core.Shortcuts
 import com.tanguy.tabkiosk.core.Sys
 import com.tanguy.tabkiosk.core.UiHolder
 import com.tanguy.tabkiosk.core.UrlPolicy
+import com.tanguy.tabkiosk.core.Voice
+import com.tanguy.tabkiosk.core.VoiceModel
 import com.tanguy.tabkiosk.net.MqttTls
 import com.tanguy.tabkiosk.service.KioskService
 
@@ -64,6 +66,14 @@ class SettingsActivity : Activity() {
     private lateinit var etUrlWhitelist: EditText
     private lateinit var etRateLimit: EditText
     private lateinit var swBlockUninstall: Switch
+    private lateinit var swVoice: Switch
+    private lateinit var tvVoiceStatus: TextView
+    private lateinit var etWakeWord: EditText
+    private lateinit var etVoiceGrammar: EditText
+    private lateinit var etVoiceConfidence: EditText
+    private lateinit var swVoiceReply: Switch
+    private lateinit var etVoiceModelUrl: EditText
+    private lateinit var etVoiceModelSha: EditText
     private lateinit var btnSave: Button
     private lateinit var btnReload: Button
     private lateinit var btnStatus: Button
@@ -120,6 +130,14 @@ class SettingsActivity : Activity() {
         etUrlWhitelist = findViewById(R.id.etUrlWhitelist)
         etRateLimit = findViewById(R.id.etRateLimit)
         swBlockUninstall = findViewById(R.id.swBlockUninstall)
+        swVoice = findViewById(R.id.swVoice)
+        tvVoiceStatus = findViewById(R.id.tvVoiceStatus)
+        etWakeWord = findViewById(R.id.etWakeWord)
+        etVoiceGrammar = findViewById(R.id.etVoiceGrammar)
+        etVoiceConfidence = findViewById(R.id.etVoiceConfidence)
+        swVoiceReply = findViewById(R.id.swVoiceReply)
+        etVoiceModelUrl = findViewById(R.id.etVoiceModelUrl)
+        etVoiceModelSha = findViewById(R.id.etVoiceModelSha)
         btnSave = findViewById(R.id.btnSave)
         btnReload = findViewById(R.id.btnReload)
         btnStatus = findViewById(R.id.btnStatus)
@@ -168,6 +186,20 @@ class SettingsActivity : Activity() {
         etUrlWhitelist.setText(config.urlWhitelist.joinToString("\n"))
         etRateLimit.setText(config.httpRateLimit.toString())
         swBlockUninstall.isChecked = config.blockUninstall
+        swVoice.isChecked = config.voiceEnabled
+        etWakeWord.setText(config.wakeWord)
+        etVoiceGrammar.setText(config.voiceGrammar)
+        etVoiceConfidence.setText(config.voiceConfidence.toString())
+        swVoiceReply.isChecked = config.voiceReply
+        etVoiceModelUrl.setText(config.voiceModelUrl)
+        etVoiceModelSha.setText(config.voiceModelSha256)
+        tvVoiceStatus.text = buildString {
+            append("État : ").append(Voice.status)
+            if (Voice.error.isNotBlank()) append(" — ").append(Voice.error)
+            if (Voice.missingWords.isNotEmpty()) {
+                append("\nMots inconnus du modèle (phrases ignorées) : ").append(Voice.missingWords.joinToString(", "))
+            }
+        }
     }
 
     private fun wire() {
@@ -254,6 +286,13 @@ class SettingsActivity : Activity() {
         val idle = etIdleSleep.text.toString().trim().ifEmpty { "0" }.toIntOrNull()
         val rate = etRateLimit.text.toString().trim().ifEmpty { "0" }.toIntOrNull()
         val whitelist = etUrlWhitelist.text.toString().lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val wake = etWakeWord.text.toString().trim().ifEmpty { com.tanguy.tabkiosk.core.VoiceGrammar.DEFAULT_WAKE }
+        val grammar = etVoiceGrammar.text.toString()
+        val grammarErrors = com.tanguy.tabkiosk.core.VoiceGrammar.parse(grammar).errors
+        val confidence = etVoiceConfidence.text.toString().trim()
+            .ifEmpty { ConfigStore.DEFAULT_VOICE_CONFIDENCE.toString() }.toIntOrNull()
+        val modelUrl = etVoiceModelUrl.text.toString().trim().ifEmpty { VoiceModel.DEFAULT_URL }
+        val modelSha = etVoiceModelSha.text.toString().trim().lowercase().ifEmpty { VoiceModel.DEFAULT_SHA256 }
         val ca = etMqttCa.text.toString().trim()
         val cert = etMqttCert.text.toString().trim()
         val key = etMqttKey.text.toString().trim()
@@ -268,6 +307,17 @@ class SettingsActivity : Activity() {
             idle == null || idle !in 0..ConfigStore.MAX_IDLE_MIN -> return reject(etIdleSleep, R.string.settings_idle_invalid)
             rate == null || rate !in 0..10_000 -> return reject(etRateLimit, R.string.settings_rate_invalid)
             whitelist.any { !UrlPolicy.isValidPattern(it) } -> return reject(etUrlWhitelist, R.string.settings_whitelist_invalid)
+            com.tanguy.tabkiosk.core.VoiceGrammar.validateWake(wake) != null ->
+                return reject(etWakeWord, R.string.settings_voice_wake_invalid)
+            grammarErrors.isNotEmpty() -> {
+                etVoiceGrammar.error = getString(R.string.settings_voice_grammar_invalid, grammarErrors.first())
+                etVoiceGrammar.requestFocus()
+                Toast.makeText(this, etVoiceGrammar.error, Toast.LENGTH_LONG).show()
+                return
+            }
+            confidence == null || confidence !in 0..100 -> return reject(etVoiceConfidence, R.string.settings_voice_confidence_invalid)
+            !VoiceModel.isValidUrl(modelUrl) -> return reject(etVoiceModelUrl, R.string.settings_voice_url_invalid)
+            !VoiceModel.isValidSha256(modelSha) -> return reject(etVoiceModelSha, R.string.settings_voice_sha_invalid)
         }
         // FEAT-031: a shortcut obeys the scheme rule and the whitelist being saved.
         val shortcutUrls = etShortcutUrls.map { it.text.toString().trim() }
@@ -331,6 +381,13 @@ class SettingsActivity : Activity() {
         config.urlWhitelist = whitelist
         config.httpRateLimit = rate!!
         config.blockUninstall = swBlockUninstall.isChecked
+        config.voiceEnabled = swVoice.isChecked
+        config.wakeWord = wake
+        config.voiceGrammar = grammar
+        config.voiceConfidence = confidence!!
+        config.voiceReply = swVoiceReply.isChecked
+        config.voiceModelUrl = modelUrl
+        config.voiceModelSha256 = modelSha
         config.launchOnBoot = swBoot.isChecked
         config.keepScreenOn = swKeepAwake.isChecked
         config.kioskLock = swKiosk.isChecked
