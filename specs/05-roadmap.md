@@ -166,12 +166,12 @@ dernière GitHub Release, entité MQTT `update` déclarée dans HA, automatisati
 2. **Installer** ⇒ OTA réussie, device owner conservé, entité revenue à `off`.
 3. 24 h sans action ⇒ version installée inchangée.
 
-## v0.4.0 — Voix locale (code livré, recette en attente)
+## v0.4.0 — Voix locale (fait)
 
 **État (2026-12-05) :** implémenté, documenté, build release OK (APK ~7,5 Mo), tests JVM verts
 (34). Reconnaissance vérifiée sur PC avec le vrai modèle français et de la parole de synthèse
 (mot-clé seul puis phrase, phrase d'une traite, phrase hors grammaire, phrase sans mot-clé,
-« Jarvis » dans une phrase ordinaire). Statut `À recetter` sur la Tab A.
+« Jarvis » dans une phrase ordinaire). **Recettée sur la Tab A le 2026-12-05.**
 
 **Objectif :** « hey jarvis » + commandes fermées, **100 % hors-ligne** (seul le modèle est
 téléchargé, une fois).
@@ -199,7 +199,9 @@ posent problème.
 5. CPU/mémoire compatibles avec le heartbeat et le WebView.
 6. Toutes les exigences `FR-VOI-*` vérifiées.
 
-## Minuteurs (FEAT-037, code livré, recette en attente)
+## Minuteurs (FEAT-037, fait)
+
+**État (2026-12-05) :** livrés en v0.4.2, recettés sur la Tab A.
 
 **Objectif :** minuteurs de cuisine à la voix, visibles par-dessus n'importe quelle page.
 

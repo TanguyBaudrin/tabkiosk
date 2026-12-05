@@ -36,7 +36,7 @@ corrigés. Une fonctionnalité non décrite ici n'est pas engagée.
 
 ## État global
 
-**Version courante : v0.3.3** (v0.2.0 recettée ; recette v0.3.0 à v0.3.3 sur la Tab A en attente) — APK release signé, `minSdk 26` / `targetSdk 27`.
+**Version courante : v0.4.2** (v0.2.0 et v0.4.x recettées ; recette v0.3.0 à v0.3.3 sur la Tab A en attente) — APK release signé, `minSdk 26` / `targetSdk 27`.
 
 - Cœur kiosque, réglages PIN, HTTP, MQTT, device owner, boot/watchdog, pages locales,
   bridge JS, capture d'écran, TTS/bip : **faits**.
@@ -46,8 +46,9 @@ corrigés. Une fonctionnalité non décrite ici n'est pas engagée.
 - Mise à jour depuis Home Assistant : FEAT-035 abandonné, remplacé par un package HA sans code
   dans l'app ([how-to](../docs/how-to/mettre-a-jour-depuis-home-assistant.md)), à recetter.
 - OTA et découverte Home Assistant : implémentées (v0.3.0), **à recetter**.
-- v0.4.0 : voix locale (« hey jarvis », Vosk seul, grammaire fermée), **à recetter**.
-- Minuteurs à la voix en surimpression (FEAT-037), **à recetter**.
+- v0.4.0 : voix locale (« hey jarvis », Vosk seul, grammaire fermée), **faite** (recettée le 2026-12-05).
+- v0.4.1 : interface d'administration web `/admin` (FEAT-036) et CPU/Wi-Fi éveillés écran éteint (BUG-017), **faits**.
+- v0.4.2 : minuteurs à la voix en surimpression (FEAT-037), **faits**.
 - Réveil caméra/mouvement, tests instrumentés : **non faits** (voir [06-backlog.md](06-backlog.md)).
 - Points critiques identifiés (P0/P1) : **authentification HTTP fail-open si le token est vide**,
   index de playlist `next`/`prev` incorrect, redémarrage des transports à chaque ouverture de

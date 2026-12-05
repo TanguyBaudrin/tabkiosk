@@ -4,10 +4,11 @@ Application Android maison de type **kiosque web** pour transformer une Galaxy T
 sous Android 8.1 en tablette domotique pilotable à distance — une alternative légère et
 open source à Fully Kiosk.
 
-> État : **v0.3.0** (exploitation) : mise à jour à distance, Home Assistant, veille programmée.
-> v0.2.0 recettée ; recette v0.3.0 sur la Tab A en attente : voir [specs/06-backlog.md](specs/06-backlog.md).
-> Voix locale (v0.4.0, à recetter) : « Hey Jarvis » + phrases d'une grammaire fermée, reconnues
-> hors ligne par Vosk — voir [Utiliser la voix](docs/how-to/utiliser-la-voix.md).
+> État : **v0.4.2**. v0.2.0 et v0.4.x recettées ; recette v0.3.x sur la Tab A en attente : voir
+> [specs/06-backlog.md](specs/06-backlog.md).
+> Voix locale : « Hey Jarvis » + phrases d'une grammaire fermée, reconnues hors ligne par Vosk — voir
+> [Utiliser la voix](docs/how-to/utiliser-la-voix.md). Minuteurs à la voix en surimpression — voir
+> [Utiliser les minuteurs](docs/how-to/utiliser-les-minuteurs.md).
 
 ## Ce que fait l'application
 
@@ -109,7 +110,7 @@ tab-kiosk/
 | 3 | Pages locales, JS, screenshot, TTS (playlist retirée en v0.3.1) | ✅ |
 | 3.1 | Barre de 5 raccourcis avec favicons, commandes `shortcut` / `setShortcut` | ✅ (recette en attente) |
 | 3.2 | Profils de navigation (cookies séparés, PIN), commandes `profile` / `setProfile` / `deleteProfile` | ✅ (recette en attente) |
-| 4 | Voix : Porcupine + Vosk FR | ⏳ non implémenté |
+| 4 | Voix locale (Vosk FR, « Hey Jarvis »), minuteurs, administration web `/admin` | ✅ |
 | — | Réveil caméra/mouvement, découverte MQTT HA, MAJ APK embarquée | ⏳ |
 
 Détail des versions, critères de sortie et tâches : [specs/05-roadmap.md](specs/05-roadmap.md) et

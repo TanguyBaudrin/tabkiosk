@@ -56,16 +56,16 @@ Les identifiants sont stables : ne pas les renuméroter.
 | FR-HTTP-14 | HTTPS sur l'API locale | P3 | Abandonné | — | Hors périmètre LAN |
 | FR-HTTP-15 | La capture DEVRAIT accepter échelle, format JPEG et qualité | P2 | À recetter | `scale=0.5&format=jpeg` ⇒ image réduite | `screenshot(session)` (FEAT-012) |
 
-## Administration web (FEAT-036, à recetter)
+## Administration web (FEAT-036, recettée le 2026-12-05)
 
 | ID | Exigence | Prio | Statut | Critère d'acceptation | Implémentation |
 |---|---|---|---|---|---|
-| FR-ADM-01 | `GET /admin` DOIT servir une page statique sans donnée ni effet | P1 | À recetter | Page servie sans token ; aucune donnée de l'appareil dans la réponse | `HttpApiServer.admin`, `assets/admin/index.html` |
-| FR-ADM-02 | Le token DOIT être saisi dans la page et envoyé seulement en en-tête `X-Token` | P0 | À recetter | Aucune URL de requête ne contient le token ; `401` ⇒ retour à la connexion | `index.html` (`sessionStorage`, `localStorage` si « Se souvenir ») |
-| FR-ADM-03 | La page DOIT afficher l'état, les journaux et la capture | P2 | À recetter | État rafraîchi toutes les 5 s, journaux et capture à la demande ou en automatique | `/api/state`, `/api/logs`, `/api/screenshot` |
-| FR-ADM-04 | La page DOIT piloter l'appareil par les commandes existantes | P1 | À recetter | Écran, URL, luminosité, volume, voix, profil, raccourcis, OTA, redémarrage : même effet qu'en HTTP | `/api/command` → `CommandRouter` |
-| FR-ADM-05 | La page DOIT modifier les réglages par `/api/config`, sans lire les secrets | P1 | À recetter | Seules les clés modifiées sont envoyées ; valeur invalide ⇒ message, rien modifié ; secrets en écriture seule | `/api/config?defaults=1`, `POST /api/config` |
-| FR-ADM-06 | La page NE DOIT pas pouvoir exécuter de contenu reçu ni être intégrée | P0 | À recetter | CSP `default-src 'none'`, `frame-ancestors 'none'` ; données insérées en texte | en-têtes de `admin()`, `textContent` |
+| FR-ADM-01 | `GET /admin` DOIT servir une page statique sans donnée ni effet | P1 | Fait | Page servie sans token ; aucune donnée de l'appareil dans la réponse | `HttpApiServer.admin`, `assets/admin/index.html` |
+| FR-ADM-02 | Le token DOIT être saisi dans la page et envoyé seulement en en-tête `X-Token` | P0 | Fait | Aucune URL de requête ne contient le token ; `401` ⇒ retour à la connexion | `index.html` (`sessionStorage`, `localStorage` si « Se souvenir ») |
+| FR-ADM-03 | La page DOIT afficher l'état, les journaux et la capture | P2 | Fait | État rafraîchi toutes les 5 s, journaux et capture à la demande ou en automatique | `/api/state`, `/api/logs`, `/api/screenshot` |
+| FR-ADM-04 | La page DOIT piloter l'appareil par les commandes existantes | P1 | Fait | Écran, URL, luminosité, volume, voix, profil, raccourcis, OTA, redémarrage : même effet qu'en HTTP | `/api/command` → `CommandRouter` |
+| FR-ADM-05 | La page DOIT modifier les réglages par `/api/config`, sans lire les secrets | P1 | Fait | Seules les clés modifiées sont envoyées ; valeur invalide ⇒ message, rien modifié ; secrets en écriture seule | `/api/config?defaults=1`, `POST /api/config` |
+| FR-ADM-06 | La page NE DOIT pas pouvoir exécuter de contenu reçu ni être intégrée | P0 | Fait | CSP `default-src 'none'`, `frame-ancestors 'none'` ; données insérées en texte | en-têtes de `admin()`, `textContent` |
 
 ## MQTT
 
@@ -112,8 +112,8 @@ Les identifiants sont stables : ne pas les renuméroter.
 | Audio | `speak`, `beep` | Fait (TTS fragile) |
 | Administration | `openSettings`, `restart` | Fait |
 | Injection | `js` | Fait (désactivé par défaut) |
-| Voix | `voice` | À recetter (v0.4.0) |
-| Minuteurs | `timer` (`start`, `pause`, `resume`, `stop`) | À recetter (FEAT-037) |
+| Voix | `voice` | Fait |
+| Minuteurs | `timer` (`start`, `pause`, `resume`, `stop`) | Fait |
 
 ## Écran et énergie
 
@@ -216,33 +216,33 @@ Les identifiants ne sont pas réattribués.
 | FR-LOC-08 | `showPage` DEVRAIT accepter des paramètres (titre, message) | P2 | À recetter | `page=alert&title=…&msg=…` | `LocalPages.PARAMS`, `showPage` `title`/`msg`/`reason` |
 | FR-LOC-09 | Les pages DEVRAIENT être thémables ou traduisibles | P3 | Planifié | Thème clair/sombre, FR/EN | FEAT-024 |
 
-## Voix (v0.4.0, à recetter)
+## Voix (v0.4.0, recettée le 2026-12-05)
 
 Décision (2026-12-05) : **Vosk seul** (pas de Porcupine : clé et licence en ligne), mot-clé
 « hey jarvis » présent dans le vocabulaire du modèle français.
 
 | ID | Exigence | Prio | Statut | Critère d'acceptation | Implémentation |
 |---|---|---|---|---|---|
-| FR-VOI-01 | La détection du mot-clé DOIT être locale | P2 | À recetter | Aucun audio sortant pour le réveil ; « Hey Jarvis » détecté | `Voice` (Vosk, grammaire « hey jarvis » + `[unk]`) |
-| FR-VOI-02 | La reconnaissance DOIT être locale (Vosk FR) et à grammaire fermée | P2 | À recetter | Phrases hors grammaire rejetées ; texte exact « mot-clé + phrase » exigé | `VoiceGrammar.decide` (tests JVM) |
-| FR-VOI-03 | Un indicateur DOIT signaler l'écoute active | P0* | À recetter | Point visible tant que le micro est ouvert, rouge pendant la fenêtre de commande | `KioskActivity.showVoiceIndicator` |
-| FR-VOI-04 | Le texte reconnu DOIT être publié sur `<base>/event` | P2 | À recetter | Événement `voice` horodaté (`wake`, `command`, `rejected`) | `Voice.onCommand`, `KioskService.event` |
-| FR-VOI-05 | Les commandes vocales DOIVENT passer par `CommandRouter` | P1 | À recetter | Mêmes règles que HTTP/MQTT | `CommandRouter.execute` |
-| FR-VOI-06 | La voix DOIT être désactivée par défaut | P0* | À recetter | Option off au premier lancement ; `voice false` ferme le micro aussitôt | `voice_enabled`, commande `voice` |
-| FR-VOI-07 | Aucun enregistrement audio NE DOIT être persisté | P0* | À recetter | Fichiers audio absents du sandbox | blocs de 100 ms en mémoire (`Voice.listen`) |
-| FR-VOI-08 | Le modèle DOIT être téléchargé à la demande et vérifié par SHA-256 | P1 | À recetter | Empreinte fausse ⇒ `error`, rien installé ; APK sans modèle | `VoiceModel` |
-| FR-VOI-09 | Un mot-clé entendu avec une confiance sous le seuil NE DOIT produire aucune réaction | P1 | À recetter | « Hier soir, Jarvis et moi… » ⇒ ni événement ni réponse | `VoiceGrammar.decide` (tests JVM) |
+| FR-VOI-01 | La détection du mot-clé DOIT être locale | P2 | Fait | Aucun audio sortant pour le réveil ; « Hey Jarvis » détecté | `Voice` (Vosk, grammaire « hey jarvis » + `[unk]`) |
+| FR-VOI-02 | La reconnaissance DOIT être locale (Vosk FR) et à grammaire fermée | P2 | Fait | Phrases hors grammaire rejetées ; texte exact « mot-clé + phrase » exigé | `VoiceGrammar.decide` (tests JVM) |
+| FR-VOI-03 | Un indicateur DOIT signaler l'écoute active | P0* | Fait | Point visible tant que le micro est ouvert, rouge pendant la fenêtre de commande | `KioskActivity.showVoiceIndicator` |
+| FR-VOI-04 | Le texte reconnu DOIT être publié sur `<base>/event` | P2 | Fait | Événement `voice` horodaté (`wake`, `command`, `rejected`) | `Voice.onCommand`, `KioskService.event` |
+| FR-VOI-05 | Les commandes vocales DOIVENT passer par `CommandRouter` | P1 | Fait | Mêmes règles que HTTP/MQTT | `CommandRouter.execute` |
+| FR-VOI-06 | La voix DOIT être désactivée par défaut | P0* | Fait | Option off au premier lancement ; `voice false` ferme le micro aussitôt | `voice_enabled`, commande `voice` |
+| FR-VOI-07 | Aucun enregistrement audio NE DOIT être persisté | P0* | Fait | Fichiers audio absents du sandbox | blocs de 100 ms en mémoire (`Voice.listen`) |
+| FR-VOI-08 | Le modèle DOIT être téléchargé à la demande et vérifié par SHA-256 | P1 | Fait | Empreinte fausse ⇒ `error`, rien installé ; APK sans modèle | `VoiceModel` |
+| FR-VOI-09 | Un mot-clé entendu avec une confiance sous le seuil NE DOIT produire aucune réaction | P1 | Fait | « Hier soir, Jarvis et moi… » ⇒ ni événement ni réponse | `VoiceGrammar.decide` (tests JVM) |
 
 \* P0 dès que la fonctionnalité voix est activée ; sans objet tant que la voix n'existe pas.
 
-## Minuteurs (FEAT-037, à recetter)
+## Minuteurs (FEAT-037, recettés le 2026-12-05)
 
 | ID | Exigence | Prio | Statut | Critère d'acceptation | Implémentation |
 |---|---|---|---|---|---|
-| FR-TIM-01 | Un minuteur DOIT pouvoir être lancé à la voix, sans réseau | P2 | À recetter | « Hey Jarvis, minuteur cinq minutes » ⇒ carte `5 min` ; durées de la grammaire intégrée | `TimerGrammar` (tests JVM), `voice_timers` |
-| FR-TIM-02 | Les minuteurs DOIVENT s'afficher en surimpression de la page, quelle qu'elle soit | P2 | À recetter | Carte en haut à droite, décompte à la seconde, au-dessus du WebView | `TimerOverlay` |
-| FR-TIM-03 | Un minuteur DOIT pouvoir être mis en pause, repris et arrêté, à la voix et au toucher | P2 | À recetter | Pause ⇒ décompte figé ; reprise ⇒ même temps restant ; arrêt ⇒ carte retirée | `TimerBook` (tests JVM), boutons de carte |
-| FR-TIM-04 | Les minuteurs DOIVENT passer par `CommandRouter` | P1 | À recetter | Commande `timer` identique en voix, HTTP, MQTT et au toucher | `CommandRouter.timer` |
-| FR-TIM-05 | L'échéance DOIT être signalée même écran éteint | P1 | À recetter | Écran éteint ⇒ réveil, phrase, bips ; « stop » ou toucher ⇒ silence ; 2 min sans réponse ⇒ retiré | alarme exacte `TimerAlarmReceiver`, wake lock partiel |
-| FR-TIM-06 | Les minuteurs DEVRAIENT survivre à un redémarrage de l'app | P2 | À recetter | Bascule de profil ⇒ minuteur toujours affiché, même échéance | fichier de préférences `timers` (`commit`) |
-| FR-TIM-07 | L'état et les transitions DOIVENT être publiés | P2 | À recetter | Champ d'état `timers` ; événement `timer` (`started`…`expired`) | `Timers.snapshot`, `KioskService.event` |
+| FR-TIM-01 | Un minuteur DOIT pouvoir être lancé à la voix, sans réseau | P2 | Fait | « Hey Jarvis, minuteur cinq minutes » ⇒ carte `5 min` ; durées de la grammaire intégrée | `TimerGrammar` (tests JVM), `voice_timers` |
+| FR-TIM-02 | Les minuteurs DOIVENT s'afficher en surimpression de la page, quelle qu'elle soit | P2 | Fait | Carte en haut à droite, décompte à la seconde, au-dessus du WebView | `TimerOverlay` |
+| FR-TIM-03 | Un minuteur DOIT pouvoir être mis en pause, repris et arrêté, à la voix et au toucher | P2 | Fait | Pause ⇒ décompte figé ; reprise ⇒ même temps restant ; arrêt ⇒ carte retirée | `TimerBook` (tests JVM), boutons de carte |
+| FR-TIM-04 | Les minuteurs DOIVENT passer par `CommandRouter` | P1 | Fait | Commande `timer` identique en voix, HTTP, MQTT et au toucher | `CommandRouter.timer` |
+| FR-TIM-05 | L'échéance DOIT être signalée même écran éteint | P1 | Fait | Écran éteint ⇒ réveil, phrase, bips ; « stop » ou toucher ⇒ silence ; 2 min sans réponse ⇒ retiré | alarme exacte `TimerAlarmReceiver`, wake lock partiel |
+| FR-TIM-06 | Les minuteurs DEVRAIENT survivre à un redémarrage de l'app | P2 | Fait | Bascule de profil ⇒ minuteur toujours affiché, même échéance | fichier de préférences `timers` (`commit`) |
+| FR-TIM-07 | L'état et les transitions DOIVENT être publiés | P2 | Fait | Champ d'état `timers` ; événement `timer` (`started`…`expired`) | `Timers.snapshot`, `KioskService.event` |

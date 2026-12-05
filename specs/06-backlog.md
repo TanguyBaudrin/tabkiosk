@@ -23,36 +23,33 @@ La 0.3.3 est publiée par la CI (Release `v0.3.3`) et **installée par OTA sur l
 
 | # | Tâche | Pourquoi maintenant | Réf. |
 |---|---|---|---|
-| 0 | Recetter BUG-017 : écran éteint ⇒ la tablette reste disponible dans HA, commandes et mot-clé reçus | Signalé le 2026-12-05 sur la 0.4.0 | BUG-017 |
 | 1 | Recetter les cas de refus OTA : APK debug (`signature mismatch`), mauvais `sha256`, retour à 0.3.2 (`downgrade refused`) | Dernier critère de FEAT-015 | FEAT-015 |
 | 2 | Recetter la découverte HA (entités, raccourcis, `select` profil) | Critère de sortie v0.3.0/v0.3.1 | FEAT-016, FEAT-031, FEAT-033 |
 | 3 | Finir les critères FEAT-034 (PIN, 5 échecs, reboot, sessions « Commun ») et dérouler les autres recettes v0.3.x | Clore v0.3.x | 05-roadmap |
 | 4 | Recetter la mise à jour depuis HA (package du how-to, carte « Mise à jour disponible », **Installer**) | Remplace FEAT-035, aucun code dans l'app | FR-SYS-12 |
 | 5 | Compléter les tests JVM (routeur) | Base posée en v0.3.0 | TD-001 |
 
-La v0.4.0 (voix locale) est codée : sa recette sur la Tab A s'ajoute aux recettes v0.3.x (voir « Statut v0.4.0 »).
-L'interface d'administration web (FEAT-036, branche `feat/admin-web`) est codée et testée dans un
-navigateur contre une API simulée : recette sur la Tab A à faire.
-Les minuteurs (FEAT-037, branche `feat/minuteur`, créée depuis `feat/admin-web`) sont codés : recette
-sur la Tab A à faire (voir « Statut FEAT-037 »).
+La v0.4.x est recettée sur la Tab A le 2026-12-05 : voix locale (FEAT-025 à FEAT-030), BUG-017,
+interface d'administration web (FEAT-036, v0.4.1) et minuteurs (FEAT-037, v0.4.2). Restent les
+recettes v0.3.x ci-dessus.
 
-## Statut FEAT-037
+## Statut FEAT-037 (recetté le 2026-12-05)
 
 | Réf. | Statut | Livré | Recette sur la Tab A |
 |---|---|---|---|
-| FEAT-037 | À recetter | Commande `timer`, `TimerBook` (pur), `Timers` (alarme exacte, sonnerie, persistance), `TimerOverlay`, ~320 phrases intégrées (`TimerGrammar`, `voice_timers`), état `timers`, événement `timer`, carte et réglage dans `/admin`. Vérifié sur PC avec le vrai modèle FR et une voix de synthèse : tous les mots dans le vocabulaire, grammaire chargée en ~55 ms, 9 textes justes sur 12 (confiances basses dues à la synthèse), aucune régression sur les enregistrements de la v0.4.0 | « Hey Jarvis, minuteur cinq minutes » ⇒ carte `5 min` qui décompte ; pause/reprise/arrêt à la voix et au toucher ; 2 minuteurs en même temps ; écran éteint (`screenOff`) ⇒ réveil, phrase et bips à l'échéance ; « Hey Jarvis, stop » pendant la sonnerie ⇒ silence ; 2 min sans réponse ⇒ `expired` ; bascule de profil pendant un minuteur ⇒ minuteur restauré ; `timer` par HTTP et MQTT ; 10 min de conversation/TV sans faux départ de minuteur |
+| FEAT-037 | Fait | Commande `timer`, `TimerBook` (pur), `Timers` (alarme exacte, sonnerie, persistance), `TimerOverlay`, ~320 phrases intégrées (`TimerGrammar`, `voice_timers`), état `timers`, événement `timer`, carte et réglage dans `/admin`. Vérifié sur PC avec le vrai modèle FR et une voix de synthèse : tous les mots dans le vocabulaire, grammaire chargée en ~55 ms, 9 textes justes sur 12 (confiances basses dues à la synthèse), aucune régression sur les enregistrements de la v0.4.0 | « Hey Jarvis, minuteur cinq minutes » ⇒ carte `5 min` qui décompte ; pause/reprise/arrêt à la voix et au toucher ; 2 minuteurs en même temps ; écran éteint (`screenOff`) ⇒ réveil, phrase et bips à l'échéance ; « Hey Jarvis, stop » pendant la sonnerie ⇒ silence ; 2 min sans réponse ⇒ `expired` ; bascule de profil pendant un minuteur ⇒ minuteur restauré ; `timer` par HTTP et MQTT ; 10 min de conversation/TV sans faux départ de minuteur |
 | TD-001 | Partiel | +9 tests JVM (`TimerBook`, `TimerGrammar`, fusion de grammaire) | `testReleaseUnitTest` vert (43 tests) |
 
-## Statut v0.4.0
+## Statut v0.4.0 (recetté le 2026-12-05)
 
 | Réf. | Statut | Livré | Recette sur la Tab A |
 |---|---|---|---|
-| FEAT-025 | À recetter | Mot-clé « hey jarvis » par Vosk (grammaire `mot-clé`, `mot-clé + phrase`, `[unk]`), seuil par mot | Voix activée ⇒ point blanc ; « Hey Jarvis » ⇒ point rouge en ≤ 1 s ; 10 min de conversation/TV sans faux réveil ; « Hier soir, Jarvis et moi… » ⇒ rien |
-| FEAT-026 | À recetter | Vosk FR (`vosk-android` 0.3.75), modèle téléchargé et vérifié (`VoiceModel`), grammaire fermée, fenêtre de 6 s, vocabulaire contrôlé | 30 phrases à 1-2 m, taux noté ; phrase hors grammaire ⇒ `rejected` ; `find /data/data/com.tanguy.tabkiosk -name "*.wav" -o -name "*.pcm"` vide ; seul le zip passe sur le réseau |
-| FEAT-027 | À recetter | Point en haut à droite : blanc micro ouvert, rouge fenêtre de commande | Visible sur toutes les pages, y compris pendant une bascule de profil ; disparaît à `voice false` |
-| FEAT-028 | À recetter | Événement `voice` (`wake`, `command`, `rejected`) | `mosquitto_sub …/event` : un événement par phrase ; automatisation HA de l'how-to déclenchée |
-| FEAT-029 | À recetter | Réglages (écoute, mot-clé, grammaire, seuil, modèle), commande `voice`, `switch/voice` et `sensor/voice_text` HA, état `voice`, permission micro (device owner ou dialogue) | Off au premier lancement ; `voice false` ⇒ micro fermé < 1 s ; grammaire modifiée ⇒ relance sans retéléchargement ; mot inconnu ⇒ listé dans `missingWords` ; mauvais SHA ⇒ `error` |
-| FEAT-030 | À recetter | `voice_reply` : « D'accord », « Je n'ai pas pu le faire », « Je n'ai pas compris » | Réponse audible, aucune auto-détection du mot-clé par la TTS |
+| FEAT-025 | Fait | Mot-clé « hey jarvis » par Vosk (grammaire `mot-clé`, `mot-clé + phrase`, `[unk]`), seuil par mot | Voix activée ⇒ point blanc ; « Hey Jarvis » ⇒ point rouge en ≤ 1 s ; 10 min de conversation/TV sans faux réveil ; « Hier soir, Jarvis et moi… » ⇒ rien |
+| FEAT-026 | Fait | Vosk FR (`vosk-android` 0.3.75), modèle téléchargé et vérifié (`VoiceModel`), grammaire fermée, fenêtre de 6 s, vocabulaire contrôlé | 30 phrases à 1-2 m, taux noté ; phrase hors grammaire ⇒ `rejected` ; `find /data/data/com.tanguy.tabkiosk -name "*.wav" -o -name "*.pcm"` vide ; seul le zip passe sur le réseau |
+| FEAT-027 | Fait | Point en haut à droite : blanc micro ouvert, rouge fenêtre de commande | Visible sur toutes les pages, y compris pendant une bascule de profil ; disparaît à `voice false` |
+| FEAT-028 | Fait | Événement `voice` (`wake`, `command`, `rejected`) | `mosquitto_sub …/event` : un événement par phrase ; automatisation HA de l'how-to déclenchée |
+| FEAT-029 | Fait | Réglages (écoute, mot-clé, grammaire, seuil, modèle), commande `voice`, `switch/voice` et `sensor/voice_text` HA, état `voice`, permission micro (device owner ou dialogue) | Off au premier lancement ; `voice false` ⇒ micro fermé < 1 s ; grammaire modifiée ⇒ relance sans retéléchargement ; mot inconnu ⇒ listé dans `missingWords` ; mauvais SHA ⇒ `error` |
+| FEAT-030 | Fait | `voice_reply` : « D'accord », « Je n'ai pas pu le faire », « Je n'ai pas compris » | Réponse audible, aucune auto-détection du mot-clé par la TTS |
 | TD-001 | Partiel | +9 tests JVM (`VoiceGrammar` : grammaire, décisions dont cas mesurés avec le vrai modèle, table de symboles) | `testReleaseUnitTest` vert (34 tests) |
 
 ## Statut v0.3.3
@@ -150,7 +147,7 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 | BUG-014 | P2 | Config | S | `deviceId` peut être vide ⇒ topic `tabkiosk/` et client ID `tabkiosk-` | Identifiant vide refusé ou régénéré ; topic toujours valide |
 | BUG-015 | P1 | Audio | M | TTS recréé à chaque `speak`, jamais libéré, course possible entre appels | Moteur unique, `shutdown` maîtrisé, 10 appels rapides sans crash, dernier message prononcé |
 | BUG-016 | P2 | HTTP | S | `GET /api/command` ne peut pas exprimer `urls[]` ; échec ambigu | `400` explicite pour les paramètres non scalaires, ou support d'un paramètre `payload` JSON |
-| BUG-017 | P1 | Service | S | Écran éteint ⇒ appareil « indisponible » dans HA (constaté le 2026-12-05 en 0.4.0). Cause probable : aucun wake lock, le CPU se suspend et le Wi-Fi s'économise, le keep-alive Paho (30 s) s'arrête, le broker publie le LWT `offline` ; commandes MQTT/HTTP et mot-clé vocal perdus jusqu'au réveil — **À recetter** : `PARTIAL_WAKE_LOCK` + `WifiLock` `FULL_HIGH_PERF` tenus par `KioskService` | Écran éteint 30 min : `state` reste `online` dans HA, `screenOn` depuis HA rallume l'écran, « Hey Jarvis » rallume l'écran, aucune « connexion perdue » dans `/api/logs` |
+| BUG-017 | P1 | Service | S | Écran éteint ⇒ appareil « indisponible » dans HA (constaté le 2026-12-05 en 0.4.0). Cause probable : aucun wake lock, le CPU se suspend et le Wi-Fi s'économise, le keep-alive Paho (30 s) s'arrête, le broker publie le LWT `offline` ; commandes MQTT/HTTP et mot-clé vocal perdus jusqu'au réveil — **Fait** (recetté le 2026-12-05) : `PARTIAL_WAKE_LOCK` + `WifiLock` `FULL_HIGH_PERF` tenus par `KioskService` | Écran éteint 30 min : `state` reste `online` dans HA, `screenOn` depuis HA rallume l'écran, « Hey Jarvis » rallume l'écran, aucune « connexion perdue » dans `/api/logs` |
 
 ## Fonctionnalités — v0.2.0
 
@@ -220,13 +217,13 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 
 | ID | Prio | Eff. | Description | Critère d'acceptation |
 |---|---|---|---|---|
-| FEAT-036 | P2 | M | **À recetter** — Interface d'administration web `/admin` : page statique embarquée (état, pilotage, capture, journaux, réglages), token saisi dans la page, `GET /api/config?defaults=1` | Depuis un PC du LAN : connexion par token, mauvais token refusé, état à jour, `screenOff`/`screenOn`, URL, luminosité, raccourci modifié, capture, journaux, réglage modifié et appliqué, valeur invalide refusée sans effet ; token absent des URL (journaux du serveur) |
+| FEAT-036 | P2 | M | **Fait** (recetté le 2026-12-05) — Interface d'administration web `/admin` : page statique embarquée (état, pilotage, capture, journaux, réglages), token saisi dans la page, `GET /api/config?defaults=1` | Depuis un PC du LAN : connexion par token, mauvais token refusé, état à jour, `screenOff`/`screenOn`, URL, luminosité, raccourci modifié, capture, journaux, réglage modifié et appliqué, valeur invalide refusée sans effet ; token absent des URL (journaux du serveur) |
 
 ## Fonctionnalités — minuteurs
 
 | ID | Prio | Eff. | Description | Critère d'acceptation |
 |---|---|---|---|---|
-| FEAT-037 | P2 | M | **À recetter** — Minuteurs à la voix affichés en surimpression : lancement (« Hey Jarvis, minuteur cinq minutes »), pause, reprise, arrêt (voix, toucher, HTTP, MQTT), sonnerie écran éteint, persistance, état `timers`, événement `timer` | FR-TIM-01 à FR-TIM-07 vérifiées sur la Tab A (voir « Statut FEAT-037 ») |
+| FEAT-037 | P2 | M | **Fait** (recetté le 2026-12-05) — Minuteurs à la voix affichés en surimpression : lancement (« Hey Jarvis, minuteur cinq minutes »), pause, reprise, arrêt (voix, toucher, HTTP, MQTT), sonnerie écran éteint, persistance, état `timers`, événement `timer` | FR-TIM-01 à FR-TIM-07 vérifiées sur la Tab A (voir « Statut FEAT-037 ») |
 
 ## Dette technique
 
