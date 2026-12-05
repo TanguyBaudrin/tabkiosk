@@ -3,6 +3,14 @@
 Les versions à partir de la 0.3.4 sont rédigées par release-please d'après les messages de
 commit (Conventional Commits). Les entrées antérieures sont reconstituées depuis `specs/06-backlog.md`.
 
+## [0.4.0](https://github.com/TanguyBaudrin/tabkiosk/compare/v0.3.3...v0.4.0) (2026-12-05)
+
+
+### Fonctionnalités
+
+* voix locale « hey jarvis » avec Vosk (v0.4.0) ([779552f](https://github.com/TanguyBaudrin/tabkiosk/commit/779552f639f9631cb163351853fb42506ea316e5))
+* voix locale « hey jarvis » avec Vosk (v0.4.0) ([23220df](https://github.com/TanguyBaudrin/tabkiosk/commit/23220df1258f1730a5fefd03a6e058df0749e704))
+
 ## 0.3.3 (2026-12-05)
 
 Build de recette de la mise à jour OTA.
