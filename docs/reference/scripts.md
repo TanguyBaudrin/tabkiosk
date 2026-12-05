@@ -55,6 +55,46 @@ mise exec -- android sdk install platform-tools platforms/android-27 \
 | `mise run debug` | `./gradlew :app:assembleDebug` |
 | `mise run install` | build puis `adb install -r` de l'APK release |
 | `mise run device-owner` | `adb shell dpm set-device-owner com.tanguy.tabkiosk/.admin.KioskDeviceAdmin` |
+| `mise run ota [version]` | `scripts/ota.sh` : installe une GitHub Release par OTA (défaut : la dernière) |
+
+## Réglages locaux : `mise.local.toml`
+
+Fichier **non versionné** (`.gitignore`), lu automatiquement par mise en plus de `mise.toml`.
+Ses variables **priment sur celles du shell** : pour viser une autre tablette, modifier le
+fichier plutôt que d'exporter une variable.
+
+```toml
+[env]
+KIOSK_URL = "http://192.168.1.42:8080"
+KIOSK_TOKEN = "<token HTTP de la tablette>"
+# TABKIOSK_REPO = "TanguyBaudrin/tabkiosk"
+```
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `KIOSK_URL` | URL de l'API de la tablette | — (obligatoire pour `ota`) |
+| `KIOSK_TOKEN` | Token HTTP (`X-Token`) | — (obligatoire pour `ota`) |
+| `TABKIOSK_REPO` | Dépôt GitHub des Releases | `TanguyBaudrin/tabkiosk` |
+| `OTA_FORCE` | `1` : réinstaller la version déjà présente | `0` |
+
+## `scripts/ota.sh`
+
+Utilisé par `mise run ota`. Étapes :
+
+1. Version : argument (`0.3.3` ou `v0.3.3`) ou dernière Release (redirection de
+   `github.com/<repo>/releases/latest`, sans API GitHub).
+2. Empreinte lue dans `tabkiosk-<version>.apk.sha256` de la Release (64 hex exigés).
+3. `GET /api/state` : arrêt sans rien faire si la version est déjà installée.
+4. `POST /api/command` `{"cmd":"update","url":…,"sha256":…}`.
+5. Suivi de `state.update` toutes les 3 s (3 min max) jusqu'à la nouvelle `version`.
+
+| Sortie | Cause |
+|---|---|
+| `Déjà à jour` (code 0) | Version identique ; `OTA_FORCE=1` pour forcer |
+| `Tablette injoignable … ou token refusé` | `KIOSK_URL` faux, tablette hors ligne, `401`/`429` |
+| `Release vX introuvable` | Tag inexistant ou Release sans `.sha256` |
+| `Échec : …` | Étape `failed` : `lastError` de la tablette (signature, empreinte, version) |
+| `Pas de confirmation après 3 min` | Voir `/api/state` et `/api/logs` |
 
 ## `scripts/build.sh`
 
