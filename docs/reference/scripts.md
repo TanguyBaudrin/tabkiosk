@@ -125,14 +125,29 @@ Workflow `.github/workflows/build.yml`, runner `ubuntu-24.04`, outils installés
 |---|---|---|---|
 | push sur `main` | oui | oui | non |
 | pull request | oui | oui (signé en debug si fork) | non |
-| tag `v*` | oui | oui | oui, si signé avec la clé attendue |
+| tag `v*` poussé à la main | oui | oui | créée, si signé avec la clé attendue |
+| appel par `release-please.yml` (input `tag`) | oui | oui | APK ajouté à la Release créée par release-please |
 | manuel (`workflow_dispatch`) | oui | oui | non |
+
+`release-please.yml` (push sur `main`) : `googleapis/release-please-action@v4`, type `simple`,
+configuration `release-please-config.json`, version courante `.release-please-manifest.json`.
+Il maintient la PR « chore: publier vX.Y.Z » et, à sa fusion, crée le tag et la Release puis
+appelle `build.yml`. Avant 1.0.0 : `feat` et `fix` incrémentent le correctif, un changement
+cassant la mineure.
+
+### Version
+
+| Fichier | Rôle |
+|---|---|
+| `version.txt` | Version unique (`X.Y.Z`), modifiée par release-please |
+| `app/build.gradle.kts` | `versionName` = `version.txt` ; `versionCode` = `X × 10000 + Y × 100 + Z` (Y, Z ≤ 99) |
+| `CHANGELOG.md` | Complété par release-please à chaque Release |
 
 | Contrôle | Échec si |
 |---|---|
 | `aapt2 dump badging` | `minSdk` ≠ 26 ou `targetSdk` ≠ 27 |
 | `apksigner verify` | secrets présents mais certificat ≠ `EXPECTED_CERT_SHA256` (`5a48c36e…43f5`) |
-| Tag | `GITHUB_REF_NAME` ≠ `v<versionName>` |
+| Tag | tag publié ≠ `v<versionName>` |
 
 | Secret | Contenu |
 |---|---|

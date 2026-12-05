@@ -1,0 +1,41 @@
+# Publication automatique (TD-010).
+#
+# À chaque push sur main, release-please tient à jour une PR « chore: publier vX.Y.Z » qui
+# incrémente version.txt et complète CHANGELOG.md d'après les Conventional Commits.
+# Fusionner cette PR crée le tag et la GitHub Release ; le job apk appelle alors build.yml qui
+# construit, contrôle et attache l'APK signé à la Release.
+#
+# Prérequis du dépôt : Settings → Actions → General → « Allow GitHub Actions to create and
+# approve pull requests » coché.
+
+name: release-please
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-24.04
+    outputs:
+      created: ${{ steps.rp.outputs.release_created }}
+      tag: ${{ steps.rp.outputs.tag_name }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  apk:
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    uses: ./.github/workflows/build.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag }}
+    secrets: inherit

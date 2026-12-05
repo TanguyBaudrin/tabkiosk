@@ -203,7 +203,7 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 | TD-007 | P2 | M | Interfaces de transport + injection légère | Routeur testable sans HTTP/MQTT |
 | TD-008 | P1 | S | Retirer `CAMERA`/`RECORD_AUDIO` tant que la voix n'existe pas | Manifest sans permission inutilisée — **À recetter (v0.3.3)** |
 | TD-009 | P2 | S | Licences tierces (NanoHTTPD BSD, Paho EPL/EDL) | `THIRD-PARTY.md` présent |
-| TD-010 | P2 | S | Versioning et `CHANGELOG.md` | Chaque version documentée |
+| TD-010 | P2 | S | Versioning et `CHANGELOG.md` | Chaque version documentée — **À recetter** (release-please, `version.txt`, `CHANGELOG.md` ; première PR de release à observer) |
 | TD-011 | P2 | M | Passe accessibilité des réglages | Libellés, focus, tailles tactiles |
 | TD-012 | P3 | M | R8/proguard si minification souhaitée | APK réduit, règles testées |
 | TD-013 | P3 | M | Stratégie de migration des clés de préférences | Version de schéma + migration |
@@ -223,7 +223,7 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 | DOC-005 | P2 | S | Procédure de sortie de kiosque / reset | Étapes testées | Fait (recette FEAT-006, `how-to/sortir-du-mode-kiosque.md`) |
 | DOC-006 | P1 | S | Comportement fail-closed du token | Référence HTTP et dépannage à jour | Fait |
 | DOC-007 | P2 | S | `THIRD-PARTY.md` | Licences reproduites | À faire |
-| DOC-008 | P2 | S | `CHANGELOG.md` | v0.1.0 et suivantes | À faire |
+| DOC-008 | P2 | S | `CHANGELOG.md` | v0.1.0 et suivantes | Fait (historique reconstitué, suite par release-please) |
 | DOC-009 | P3 | S | Fiabiliser la récupération d'IP dans le tutoriel 01 | Commande testée sur API 27 | À faire |
 
 ## Réalisé en v0.1.0 (traçabilité)

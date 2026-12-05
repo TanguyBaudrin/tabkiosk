@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "simple",
+  "include-component-in-tag": false,
+  "include-v-in-tag": true,
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": true,
+  "pull-request-title-pattern": "chore: publier v${version}",
+  "changelog-sections": [
+    { "type": "feat", "section": "Fonctionnalités" },
+    { "type": "fix", "section": "Corrections" },
+    { "type": "perf", "section": "Performances" },
+    { "type": "revert", "section": "Annulations" },
+    { "type": "docs", "section": "Documentation" },
+    { "type": "refactor", "section": "Refactorisation", "hidden": true },
+    { "type": "test", "section": "Tests", "hidden": true },
+    { "type": "build", "section": "Build", "hidden": true },
+    { "type": "ci", "section": "CI", "hidden": true },
+    { "type": "chore", "section": "Divers", "hidden": true }
+  ],
+  "packages": {
+    ".": {
+      "package-name": "tabkiosk",
+      "changelog-path": "CHANGELOG.md"
+    }
+  }
+}
