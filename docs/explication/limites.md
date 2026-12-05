@@ -121,6 +121,10 @@ Depuis la v0.4.0 : mot-clé « hey jarvis » et grammaire fermée, **Vosk seul**
 - Pas de découverte mDNS : l'IP doit être connue ou réservée.
 - Pas de découverte MQTT Home Assistant (`homeassistant/.../config`).
 - Un seul broker, une seule connexion.
+- Écran éteint, le service garde le **CPU et le Wi-Fi éveillés** (wake lock partiel et verrou
+  Wi-Fi, depuis la correction BUG-017) : la tablette reste joignable et disponible dans Home
+  Assistant, et le mot-clé vocal peut rallumer l'écran. Contrepartie : plus de consommation
+  qu'une tablette en veille profonde ; prévu pour un écran mural sur secteur.
 
 ## Interface
 

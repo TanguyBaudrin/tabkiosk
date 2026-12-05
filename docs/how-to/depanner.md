@@ -89,6 +89,16 @@ mise exec -- adb shell "curl -s http://127.0.0.1:8080/health"   # si curl existe
 
 La ligne d'état des réglages affiche l'IP réellement utilisée : c'est la référence.
 
+## Indisponible dans Home Assistant quand l'écran est éteint
+
+Avant la correction BUG-017 (versions ≤ 0.4.0), l'écran éteint laissait le CPU s'endormir : la
+connexion MQTT tombait (`connexion perdue` dans `/api/logs`) et le broker publiait `offline`.
+Mettre à jour l'app. Si le problème persiste :
+
+- Paramètres Android → Wi-Fi → Avancé → **Wi-Fi actif en veille : Toujours**.
+- Exclure TabKiosk de l'optimisation de la batterie (Paramètres → Batterie / Maintenance de
+  l'appareil, selon la surcouche Samsung).
+
 ## Lire les journaux sans câble
 
 ```bash
