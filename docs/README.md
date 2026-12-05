@@ -38,6 +38,7 @@ et une page ne mélange pas plusieurs besoins.
 - [Utiliser des profils de navigation](how-to/utiliser-des-profils.md)
 - [Utiliser les pages locales](how-to/utiliser-les-pages-locales.md)
 - [Utiliser la voix](how-to/utiliser-la-voix.md)
+- [Utiliser les minuteurs](how-to/utiliser-les-minuteurs.md)
 - [Mettre à jour l'application](how-to/mettre-a-jour-lapplication.md)
 - [Mettre à jour depuis Home Assistant](how-to/mettre-a-jour-depuis-home-assistant.md)
 - [Publier une version (GitHub Actions)](how-to/publier-une-version.md)

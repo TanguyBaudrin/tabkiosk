@@ -44,6 +44,11 @@
     <string name="settings_profile_delete_ok">Supprimer</string>
     <string name="settings_tls_invalid">Certificat ou clé illisible : %1$s</string>
     <string name="voice_indicator">Micro ouvert</string>
+    <string name="timer_done">Terminé · %1$s</string>
+    <string name="timer_pause">Mettre le minuteur en pause</string>
+    <string name="timer_resume">Reprendre le minuteur</string>
+    <string name="timer_stop">Arrêter le minuteur</string>
+    <string name="settings_voice_timers">Minuteurs à la voix (« Hey Jarvis, minuteur cinq minutes »)</string>
     <string name="settings_voice_title">Voix (hors ligne)</string>
     <string name="settings_voice_hint">Le micro reste ouvert tant que l\'écoute est active (point en haut à droite, rouge après le mot-clé). Le son est analysé sur la tablette et jamais enregistré ni envoyé. Seul le modèle (~41 Mo) est téléchargé, une fois.</string>
     <string name="settings_voice_wake_invalid">Mot-clé invalide : 1 à 4 mots, lettres uniquement</string>

@@ -344,6 +344,11 @@ class ConfigStore(context: Context) {
         get() = prefs.getBoolean(KEY_VOICE_REPLY, false)
         set(value) = prefs.edit().putBoolean(KEY_VOICE_REPLY, value).apply()
 
+    /** FEAT-037: built-in timer phrases added to the grammar ([TimerGrammar]). */
+    var voiceTimers: Boolean
+        get() = prefs.getBoolean(KEY_VOICE_TIMERS, true)
+        set(value) = prefs.edit().putBoolean(KEY_VOICE_TIMERS, value).apply()
+
     var voiceModelUrl: String
         get() = (prefs.getString(KEY_VOICE_MODEL_URL, null) ?: VoiceModel.DEFAULT_URL).ifBlank { VoiceModel.DEFAULT_URL }
         set(value) = prefs.edit().putString(KEY_VOICE_MODEL_URL, value.trim()).apply()
@@ -389,6 +394,7 @@ class ConfigStore(context: Context) {
         private const val KEY_VOICE_GRAMMAR = "voice_grammar"
         private const val KEY_VOICE_CONFIDENCE = "voice_confidence"
         private const val KEY_VOICE_REPLY = "voice_reply"
+        private const val KEY_VOICE_TIMERS = "voice_timers"
         private const val KEY_VOICE_MODEL_URL = "voice_model_url"
         private const val KEY_VOICE_MODEL_SHA = "voice_model_sha256"
         const val DEFAULT_VOICE_CONFIDENCE = 70
@@ -416,7 +422,7 @@ class ConfigStore(context: Context) {
             KEY_HTTP_RATE_LIMIT to Int::class,
             KEY_VOICE_GRAMMAR to String::class, KEY_VOICE_CONFIDENCE to Int::class,
             KEY_VOICE_REPLY to Boolean::class, KEY_VOICE_MODEL_URL to String::class,
-            KEY_VOICE_MODEL_SHA to String::class,
+            KEY_VOICE_MODEL_SHA to String::class, KEY_VOICE_TIMERS to Boolean::class,
         ) + (1..Shortcuts.COUNT).flatMap {
             listOf(shortcutUrlKey(it) to String::class, shortcutLabelKey(it) to String::class)
         } + (1..Profiles.COUNT).flatMap {
@@ -439,7 +445,7 @@ class ConfigStore(context: Context) {
             KEY_MQTT_CLIENT_KEY to "", KEY_HTTP_RATE_LIMIT to DEFAULT_RATE_LIMIT,
             KEY_VOICE_GRAMMAR to VoiceGrammar.DEFAULT_GRAMMAR, KEY_VOICE_CONFIDENCE to DEFAULT_VOICE_CONFIDENCE,
             KEY_VOICE_REPLY to false, KEY_VOICE_MODEL_URL to VoiceModel.DEFAULT_URL,
-            KEY_VOICE_MODEL_SHA to VoiceModel.DEFAULT_SHA256,
+            KEY_VOICE_MODEL_SHA to VoiceModel.DEFAULT_SHA256, KEY_VOICE_TIMERS to true,
         ) + (1..Shortcuts.COUNT).flatMap { listOf(shortcutUrlKey(it) to "", shortcutLabelKey(it) to "") } +
             (1..Profiles.COUNT).flatMap { listOf(profileNameKey(it) to "", profilePinKey(it) to "") }
 

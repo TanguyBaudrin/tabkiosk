@@ -33,6 +33,15 @@ La 0.3.3 est publiée par la CI (Release `v0.3.3`) et **installée par OTA sur l
 La v0.4.0 (voix locale) est codée : sa recette sur la Tab A s'ajoute aux recettes v0.3.x (voir « Statut v0.4.0 »).
 L'interface d'administration web (FEAT-036, branche `feat/admin-web`) est codée et testée dans un
 navigateur contre une API simulée : recette sur la Tab A à faire.
+Les minuteurs (FEAT-037, branche `feat/minuteur`, créée depuis `feat/admin-web`) sont codés : recette
+sur la Tab A à faire (voir « Statut FEAT-037 »).
+
+## Statut FEAT-037
+
+| Réf. | Statut | Livré | Recette sur la Tab A |
+|---|---|---|---|
+| FEAT-037 | À recetter | Commande `timer`, `TimerBook` (pur), `Timers` (alarme exacte, sonnerie, persistance), `TimerOverlay`, ~320 phrases intégrées (`TimerGrammar`, `voice_timers`), état `timers`, événement `timer`, carte et réglage dans `/admin`. Vérifié sur PC avec le vrai modèle FR et une voix de synthèse : tous les mots dans le vocabulaire, grammaire chargée en ~55 ms, 9 textes justes sur 12 (confiances basses dues à la synthèse), aucune régression sur les enregistrements de la v0.4.0 | « Hey Jarvis, minuteur cinq minutes » ⇒ carte `5 min` qui décompte ; pause/reprise/arrêt à la voix et au toucher ; 2 minuteurs en même temps ; écran éteint (`screenOff`) ⇒ réveil, phrase et bips à l'échéance ; « Hey Jarvis, stop » pendant la sonnerie ⇒ silence ; 2 min sans réponse ⇒ `expired` ; bascule de profil pendant un minuteur ⇒ minuteur restauré ; `timer` par HTTP et MQTT ; 10 min de conversation/TV sans faux départ de minuteur |
+| TD-001 | Partiel | +9 tests JVM (`TimerBook`, `TimerGrammar`, fusion de grammaire) | `testReleaseUnitTest` vert (43 tests) |
 
 ## Statut v0.4.0
 
@@ -212,6 +221,12 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 | ID | Prio | Eff. | Description | Critère d'acceptation |
 |---|---|---|---|---|
 | FEAT-036 | P2 | M | **À recetter** — Interface d'administration web `/admin` : page statique embarquée (état, pilotage, capture, journaux, réglages), token saisi dans la page, `GET /api/config?defaults=1` | Depuis un PC du LAN : connexion par token, mauvais token refusé, état à jour, `screenOff`/`screenOn`, URL, luminosité, raccourci modifié, capture, journaux, réglage modifié et appliqué, valeur invalide refusée sans effet ; token absent des URL (journaux du serveur) |
+
+## Fonctionnalités — minuteurs
+
+| ID | Prio | Eff. | Description | Critère d'acceptation |
+|---|---|---|---|---|
+| FEAT-037 | P2 | M | **À recetter** — Minuteurs à la voix affichés en surimpression : lancement (« Hey Jarvis, minuteur cinq minutes »), pause, reprise, arrêt (voix, toucher, HTTP, MQTT), sonnerie écran éteint, persistance, état `timers`, événement `timer` | FR-TIM-01 à FR-TIM-07 vérifiées sur la Tab A (voir « Statut FEAT-037 ») |
 
 ## Dette technique
 

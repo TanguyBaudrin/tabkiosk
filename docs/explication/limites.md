@@ -64,6 +64,16 @@ Depuis la v0.4.0 : mot-clé « hey jarvis » et grammaire fermée, **Vosk seul**
 - **Mémoire et taille.** Modèle ~66 Mo sur disque et plusieurs dizaines de Mo en mémoire quand la
   voix est active ; APK de ~7,5 Mo (bibliothèques natives ARM 32 et 64 bits) au lieu de ~0,8 Mo.
   Pas de voix sur émulateur x86.
+- **Minuteurs : durées fixes à la voix.** Faute de reconnaissance de nombre libre, seules les
+  durées de la grammaire intégrée sont comprises (secondes rondes, 1 à 60 minutes, quarts et
+  demi-heures, 1 à 4 heures). Les nombres proches se confondent (« dix »/« onze »,
+  « quinze »/« seize ») : la carte à l'écran et la réponse vocale permettent de le voir. Les
+  ~320 phrases ajoutées rendent la grammaire plus large : à surveiller en recette (faux
+  réveils, phrases acceptées à tort).
+- **Minuteurs : sonnerie limitée.** Bips sur le flux alarme, 2 minutes au plus, puis le minuteur
+  est retiré ; pas de sonnerie si l'app a été arrêtée de force (`force-stop` annule les alarmes).
+  Le décompte affiché n'apparaît pas dans les captures (`/api/screenshot` ne dessine que la
+  WebView).
 - **Téléchargement du modèle.** Seul accès réseau de la voix : le zip, vérifié par SHA-256. Les
   modèles et Vosk sont sous licence Apache 2.0.
 

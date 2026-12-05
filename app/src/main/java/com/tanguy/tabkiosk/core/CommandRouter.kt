@@ -200,6 +200,7 @@ object CommandRouter {
                 KioskService.publishNow()
                 ok().put("voice", Voice.snapshot(context))
             }
+            "timer" -> timer(context, json)
             "openSettings" -> { UiHolder.ui?.openSettings(); ok() }
             "exitKiosk" -> {
                 val pin = json.optString("pin")
@@ -227,6 +228,38 @@ object CommandRouter {
             }
             else -> throw InvalidCommand("unknown command: $command")
         }
+    }
+
+    /**
+     * FEAT-037: `action` = `start` (`seconds`, `label`?), `pause`, `resume`, `stop` (`id`?).
+     * Without `id`, every timer concerned (see [TimerBook]).
+     */
+    private fun timer(context: Context, json: JSONObject): JSONObject {
+        val action = json.optString("action").trim()
+        val id = if (json.has("id")) {
+            json.optInt("id", 0).takeIf { it > 0 } ?: throw InvalidCommand("id must be a positive integer")
+        } else {
+            null
+        }
+        val body = ok()
+        try {
+            when (action) {
+                "start" -> {
+                    if (!json.has("seconds")) throw InvalidCommand("missing seconds")
+                    val seconds = json.optInt("seconds", 0)
+                    val label = if (json.has("label")) json.optString("label") else null
+                    body.put("id", Timers.start(context, seconds, label).id)
+                }
+                "pause" -> Timers.pause(context, id)
+                "resume" -> Timers.resume(context, id)
+                "stop" -> Timers.stop(context, id)
+                "" -> throw InvalidCommand("missing action")
+                else -> throw InvalidCommand("action must be start, pause, resume or stop")
+            }
+        } catch (e: TimerBook.Refused) {
+            throw InvalidCommand(e.message ?: "refused")
+        }
+        return body.put("timers", Timers.snapshot())
     }
 
     /**

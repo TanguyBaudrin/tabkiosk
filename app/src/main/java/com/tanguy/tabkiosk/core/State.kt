@@ -38,6 +38,8 @@ object State {
             put("muted", runCatching { Volume.isMuted(context) }.getOrDefault(false))
             put("update", KioskRuntime.updateStatus)
             put("voice", Voice.snapshot(context))
+            // FEAT-037
+            put("timers", Timers.snapshot())
             put("battery", battery.level)
             put("charging", battery.charging)
             put("ip", ip)

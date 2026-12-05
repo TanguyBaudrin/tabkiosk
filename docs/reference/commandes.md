@@ -55,6 +55,7 @@ un refus répond `400` et une exception `500` ; en MQTT, les deux produisent un 
 | `reboot` | — | Redémarre la tablette (device owner requis) |
 | `update` | `url` (string, obligatoire), `sha256` | Télécharge et installe un nouvel APK |
 | `voice` | `enabled` (bool, obligatoire) | Active ou coupe l'écoute vocale ; `false` ferme le micro aussitôt |
+| `timer` | `action` (obligatoire : `start`, `pause`, `resume`, `stop`), `seconds`, `label`, `id` | Lance, met en pause, reprend ou arrête un minuteur affiché en surimpression |
 
 ## Détails
 
@@ -261,6 +262,36 @@ Les phrases reconnues exécutent leur commande par le **même routeur** que HTTP
 commande vocale refusée l'aurait été aussi par HTTP. Pas à pas :
 [Utiliser la voix](../how-to/utiliser-la-voix.md).
 
+### `timer`
+
+```json
+{"cmd":"timer","action":"start","seconds":300,"label":"Pâtes"}
+{"cmd":"timer","action":"pause","id":1}
+{"cmd":"timer","action":"resume"}
+{"cmd":"timer","action":"stop"}
+```
+
+| `action` | Paramètres | Effet |
+|---|---|---|
+| `start` | `seconds` (1-86400, obligatoire), `label` (≤ 32 caractères, défaut : la durée, ex. `5 min`) | Ajoute un minuteur (5 au plus) ; la réponse contient son `id` |
+| `pause` | `id` facultatif | Met en pause le minuteur `id`, sinon **tous** ceux qui tournent |
+| `resume` | `id` facultatif | Reprend le minuteur `id`, sinon tous ceux en pause |
+| `stop` | `id` facultatif | Retire le minuteur `id`. Sans `id` : ceux qui **sonnent** s'il y en a (les autres continuent), sinon tous |
+
+Toutes les actions répondent `{"ok":true,"timers":[…]}` (même tableau que le champ d'état
+`timers`), plus `id` pour `start`. `pause` sur un minuteur déjà en pause (ou `resume` sur un
+minuteur qui tourne) ne change rien et répond `200`.
+
+Refus (`400`, rien n'est modifié) : `missing action`, `missing seconds`,
+`seconds must be 1-86400`, `label longer than 32`, `too many timers (max 5)`,
+`timer 3 not found`, `id must be a positive integer`, `no running timer`, `no paused timer`,
+`no timer`.
+
+À l'échéance, le minuteur **sonne** : écran réveillé, phrase « Minuteur de 5 minutes terminé »,
+puis un bip toutes les 2 s pendant 2 minutes au plus ; sans `stop`, il est ensuite retiré.
+Les minuteurs sont aussi pilotables à la voix et par les boutons de leur carte à l'écran :
+[Utiliser les minuteurs](../how-to/utiliser-les-minuteurs.md).
+
 ### `screenOff`
 
 Nécessite que l'administrateur d'appareil soit actif. Sinon, la luminosité est baissée au minimum
@@ -285,7 +316,8 @@ En cas de JSON invalide, de validation refusée ou d'exception :
 {"ok":false,"error":"unknown command: foo","event":"error","ts":1733000000}
 ```
 
-La voix publie un événement `voice` (mot-clé, phrase reconnue ou refusée) : voir
+La voix publie un événement `voice` (mot-clé, phrase reconnue ou refusée) et les minuteurs un
+événement `timer` (lancé, en pause, repris, arrêté, terminé, expiré) : voir
 [MQTT — Événements](mqtt.md#événements).
 
 Un changement de profil publie aussi, juste avant le redémarrage :

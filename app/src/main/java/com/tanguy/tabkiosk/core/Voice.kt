@@ -61,6 +61,8 @@ object Voice {
     private class Settings(
         val wake: String,
         val phrases: List<VoiceGrammar.Phrase>,
+        /** Phrases written by the user, the only ones reported in `missingWords`. */
+        val userPhrases: List<VoiceGrammar.Phrase>,
         val threshold: Double,
         val url: String,
         val sha256: String,
@@ -87,7 +89,7 @@ object Voice {
         }
         val fingerprint = listOf(
             config.wakeWord, config.voiceGrammar, config.voiceConfidence,
-            config.voiceModelUrl, config.voiceModelSha256,
+            config.voiceModelUrl, config.voiceModelSha256, config.voiceTimers,
         ).joinToString("\u0000")
         val alive = worker?.isAlive == true
         if (fingerprint == applied && alive) return
@@ -98,7 +100,11 @@ object Voice {
         start(
             app,
             Settings(
-                config.wakeWord, parsed.phrases, config.voiceConfidence / 100.0,
+                config.wakeWord,
+                // FEAT-037: built-in timer phrases, after the user's.
+                if (config.voiceTimers) VoiceGrammar.merge(parsed.phrases, TimerGrammar.phrases()) else parsed.phrases,
+                parsed.phrases,
+                config.voiceConfidence / 100.0,
                 config.voiceModelUrl, config.voiceModelSha256,
             ),
         )
@@ -158,10 +164,11 @@ object Voice {
             }
             if (!session.running) return
             val missing = VoiceModel.missingWords(context, VoiceGrammar.words(s.wake, s.phrases))
-            missingWords = missing
+            // Built-in phrases whose words the model lacks are dropped silently.
+            missingWords = missing.intersect(VoiceGrammar.words(s.wake, s.userPhrases))
             val wakeMissing = VoiceGrammar.normalize(s.wake).split(' ').filter { it in missing }
             if (wakeMissing.isNotEmpty()) throw IllegalStateException("wake word not in model: ${wakeMissing.joinToString(" ")}")
-            if (missing.isNotEmpty()) KioskLog.w("voice", "mots absents du modèle, phrases ignorées : ${missing.joinToString(", ")}")
+            if (missingWords.isNotEmpty()) KioskLog.w("voice", "mots absents du modèle, phrases ignorées : ${missingWords.joinToString(", ")}")
             val phrases = s.phrases.filter { p -> p.text.split(' ').none { it in missing } }
             post(session) { setStatus("loading", "") }
             LibVosk.setLogLevel(LogLevel.WARNINGS)
@@ -281,6 +288,7 @@ object Voice {
 
     private fun onWake(context: Context) {
         setStatus("active", "")
+        Timers.onWake() // FEAT-037: no beep over the command
         if (ScreenControl.isInteractive(context)) SleepSchedule.onInteraction() else ScreenControl.on(context)
         event(JSONObject().put("type", "wake"))
     }
@@ -304,7 +312,7 @@ object Voice {
             if (!ok) payload.put("error", outcome.body.optString("error"))
         }
         event(payload)
-        if (ConfigStore(context).voiceReply) Speaker.speak(context, if (ok) "D'accord" else "Je n'ai pas pu le faire")
+        if (ConfigStore(context).voiceReply) Speaker.speak(context, if (ok) phrase.reply ?: "D'accord" else "Je n'ai pas pu le faire")
         KioskService.publishNow()
     }
 

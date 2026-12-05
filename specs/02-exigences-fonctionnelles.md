@@ -113,6 +113,7 @@ Les identifiants sont stables : ne pas les renuméroter.
 | Administration | `openSettings`, `restart` | Fait |
 | Injection | `js` | Fait (désactivé par défaut) |
 | Voix | `voice` | À recetter (v0.4.0) |
+| Minuteurs | `timer` (`start`, `pause`, `resume`, `stop`) | À recetter (FEAT-037) |
 
 ## Écran et énergie
 
@@ -233,3 +234,15 @@ Décision (2026-12-05) : **Vosk seul** (pas de Porcupine : clé et licence en li
 | FR-VOI-09 | Un mot-clé entendu avec une confiance sous le seuil NE DOIT produire aucune réaction | P1 | À recetter | « Hier soir, Jarvis et moi… » ⇒ ni événement ni réponse | `VoiceGrammar.decide` (tests JVM) |
 
 \* P0 dès que la fonctionnalité voix est activée ; sans objet tant que la voix n'existe pas.
+
+## Minuteurs (FEAT-037, à recetter)
+
+| ID | Exigence | Prio | Statut | Critère d'acceptation | Implémentation |
+|---|---|---|---|---|---|
+| FR-TIM-01 | Un minuteur DOIT pouvoir être lancé à la voix, sans réseau | P2 | À recetter | « Hey Jarvis, minuteur cinq minutes » ⇒ carte `5 min` ; durées de la grammaire intégrée | `TimerGrammar` (tests JVM), `voice_timers` |
+| FR-TIM-02 | Les minuteurs DOIVENT s'afficher en surimpression de la page, quelle qu'elle soit | P2 | À recetter | Carte en haut à droite, décompte à la seconde, au-dessus du WebView | `TimerOverlay` |
+| FR-TIM-03 | Un minuteur DOIT pouvoir être mis en pause, repris et arrêté, à la voix et au toucher | P2 | À recetter | Pause ⇒ décompte figé ; reprise ⇒ même temps restant ; arrêt ⇒ carte retirée | `TimerBook` (tests JVM), boutons de carte |
+| FR-TIM-04 | Les minuteurs DOIVENT passer par `CommandRouter` | P1 | À recetter | Commande `timer` identique en voix, HTTP, MQTT et au toucher | `CommandRouter.timer` |
+| FR-TIM-05 | L'échéance DOIT être signalée même écran éteint | P1 | À recetter | Écran éteint ⇒ réveil, phrase, bips ; « stop » ou toucher ⇒ silence ; 2 min sans réponse ⇒ retiré | alarme exacte `TimerAlarmReceiver`, wake lock partiel |
+| FR-TIM-06 | Les minuteurs DEVRAIENT survivre à un redémarrage de l'app | P2 | À recetter | Bascule de profil ⇒ minuteur toujours affiché, même échéance | fichier de préférences `timers` (`commit`) |
+| FR-TIM-07 | L'état et les transitions DOIVENT être publiés | P2 | À recetter | Champ d'état `timers` ; événement `timer` (`started`…`expired`) | `Timers.snapshot`, `KioskService.event` |

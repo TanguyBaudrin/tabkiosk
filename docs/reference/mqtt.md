@@ -80,6 +80,7 @@ Même contenu que `GET /api/state` (voir [API HTTP](api-http.md#état)).
   "muted": false,
   "update": "",
   "voice": {"enabled": true, "status": "listening", "error": "", "lastText": "allume la lumière", "missingWords": []},
+  "timers": [{"id": 1, "label": "5 min", "seconds": 300, "state": "running", "remaining": 245, "endsAt": 1733000245}],
   "battery": 87,
   "charging": true,
   "ip": "192.168.1.42",
@@ -123,6 +124,17 @@ Voix (v0.4.0) : un événement par mot-clé seul, par phrase reconnue et par phr
 `command`/`ok`/`error` ne sont présents que si la phrase a une commande. Un mot-clé entendu avec
 une confiance trop faible ne produit **aucun** événement.
 
+Minuteurs (FEAT-037) : un événement par minuteur concerné.
+
+```json
+{"type":"started","id":1,"label":"5 min","seconds":300,"event":"timer","ts":1733000000}
+{"type":"finished","id":1,"label":"5 min","seconds":300,"event":"timer","ts":1733000300}
+```
+
+`type` ∈ `started`, `paused`, `resumed`, `stopped` (retiré par `stop`, sonnerie comprise),
+`finished` (l'échéance est atteinte, il sonne), `expired` (sonnerie restée sans réponse 2 min,
+retiré). Exemple d'automatisation : allumer une lumière sur `finished`.
+
 Changement de profil (commande `profile`, `deleteProfile` du profil actif, ou bouton de la
 tablette), publié juste avant le redémarrage de l'app :
 
@@ -160,6 +172,10 @@ mosquitto_pub -h broker -t tabkiosk/tab-a1b2c3/cmd \
   -m '{"cmd":"setProfile","index":3,"name":"Carla","pin":"4321"}'
 mosquitto_pub -h broker -t tabkiosk/tab-a1b2c3/cmd -m '{"cmd":"profile","name":"Carla"}'
 mosquitto_pub -h broker -t tabkiosk/tab-a1b2c3/cmd -m '{"cmd":"deleteProfile","index":3}'
+
+# minuteur de 5 min, puis arrêt (sonnerie comprise)
+mosquitto_pub -h "$BROKER" $CREDS -t "$BASE/cmd" -m '{"cmd":"timer","action":"start","seconds":300}'
+mosquitto_pub -h "$BROKER" $CREDS -t "$BASE/cmd" -m '{"cmd":"timer","action":"stop"}'
 ```
 
 Voix : couper ou rouvrir le micro.

@@ -199,6 +199,18 @@ posent problème.
 5. CPU/mémoire compatibles avec le heartbeat et le WebView.
 6. Toutes les exigences `FR-VOI-*` vérifiées.
 
+## Minuteurs (FEAT-037, code livré, recette en attente)
+
+**Objectif :** minuteurs de cuisine à la voix, visibles par-dessus n'importe quelle page.
+
+**Décisions (2026-12-05) :** pas de reconnaissance de nombre libre (grammaire fermée) : ~320
+phrases générées, une par durée et formulation ; une seule commande `timer` pour tous les
+canaux ; sonnerie de 2 min au plus ; aucune entité Home Assistant dédiée (état `timers` et
+événement `timer` suffisent pour l'instant).
+
+**Critères de sortie :** `FR-TIM-01` à `FR-TIM-07` vérifiées sur la Tab A ; pas de hausse
+notable des faux réveils de la voix.
+
 ## v1.0.0 — Stable
 
 **Objectif :** pouvoir oublier la tablette pendant des mois.

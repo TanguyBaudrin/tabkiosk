@@ -82,6 +82,7 @@ curl -s -H "X-Token: $TOKEN" "$KIOSK/api/state" | python3 -m json.tool
   "muted": false,
   "update": "",
   "voice": {"enabled": true, "status": "listening", "error": "", "lastText": "allume la lumière", "missingWords": []},
+  "timers": [{"id": 1, "label": "5 min", "seconds": 300, "state": "running", "remaining": 245, "endsAt": 1733000245}],
   "battery": 87,
   "charging": true,
   "ip": "192.168.1.42",
@@ -106,6 +107,7 @@ curl -s -H "X-Token: $TOKEN" "$KIOSK/api/state" | python3 -m json.tool
 | `muted` | Flux `music` coupé |
 | `update` | État de la dernière mise à jour OTA (`downloading`, `verified`, `installing`, `confirm`, `installed`, `failed`), vide si aucune |
 | `voice` | Écoute vocale (v0.4.0) : `enabled` (réglage), `status` (`off`, `no_permission`, `downloading`, `unpacking`, `loading`, `listening`, `active`, `error`), `error`, `lastText` (dernière phrase reconnue), `missingWords` (mots de la grammaire absents du modèle, phrases ignorées) |
+| `timers` | Minuteurs (FEAT-037), du plus ancien au plus récent : `id`, `label`, `seconds` (durée initiale), `state` (`running`, `paused`, `ringing`), `remaining` (secondes restantes, arrondies au-dessus, au moment de la publication), `endsAt` (échéance en secondes epoch si `running`, sinon `0`). L'état n'est pas republié chaque seconde : calculer le décompte depuis `endsAt` |
 | `shortcuts` | Raccourcis configurés (emplacements vides absents) : `index` 1-5, `label` (peut être vide), `url` |
 | `profile` | Profil de navigation actif : `index` (0 = Commun) et `name` |
 | `profiles` | Profils existants, « Commun » en premier ; `pin` = un PIN est défini (le PIN lui-même n'est jamais exposé) |
@@ -162,6 +164,19 @@ curl -s -H "X-Token: $TOKEN" "$KIOSK/api/command?cmd=voice&enabled=true"
 
 Grammaire, mot-clé et seuil se changent dans l'écran de réglages ou par import de configuration
 (`voice_grammar`, `wake_word`, `voice_confidence` : voir [Configuration](configuration.md#voix)).
+
+### Minuteurs
+
+```bash
+# minuteur de 10 min nommé « Thé », puis pause, reprise et arrêt de tous les minuteurs
+curl -s -H "X-Token: $TOKEN" -H "Content-Type: application/json" \
+     -d '{"cmd":"timer","action":"start","seconds":600,"label":"Thé"}' "$KIOSK/api/command"
+curl -s -H "X-Token: $TOKEN" "$KIOSK/api/command?cmd=timer&action=pause"
+curl -s -H "X-Token: $TOKEN" "$KIOSK/api/command?cmd=timer&action=resume"
+curl -s -H "X-Token: $TOKEN" "$KIOSK/api/command?cmd=timer&action=stop"
+```
+
+Détails et refus : [`timer`](commandes.md#timer).
 
 ### Commande en GET
 

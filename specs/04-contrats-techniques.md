@@ -217,6 +217,8 @@ La voix publie `{type, text?, conf?, command?, ok?, error?, event:"voice", ts}` 
 `wake` (mot-clé seul), `command` (phrase de la grammaire ; `command`/`ok`/`error` si elle porte
 une commande) ou `rejected` (mot-clé sûr suivi d'une phrase hors grammaire ou peu sûre). Un
 mot-clé sous le seuil ne publie rien (FR-VOI-09).
+Les minuteurs publient `{type, id, label, seconds, event:"timer", ts}` par minuteur concerné :
+`type` ∈ `started`, `paused`, `resumed`, `stopped`, `finished`, `expired` (FEAT-037).
 
 `ts` = secondes Unix.
 
@@ -254,6 +256,7 @@ Enveloppe : objet JSON avec `cmd` obligatoire. Une commande inconnue produit
 | `reboot` | — | `dpm.reboot` après 1 s, device owner requis | À recetter (FEAT-004) |
 | `update` | `url`, `sha256` | OTA en arrière-plan, répond `status:"downloading"` | À recetter (FEAT-015) |
 | `voice` | `enabled` | enregistre `voice_enabled`, applique (`Voice.sync`), répond `voice` (objet d'état) | À recetter (FEAT-029) |
+| `timer` | `action` ∈ `start` (`seconds`, `label`), `pause`, `resume`, `stop` (`id` facultatif) | minuteur en surimpression ; sans `id` : tous ceux concernés, `stop` = ceux qui sonnent s'il y en a, sinon tous ; répond `timers` (+ `id` pour `start`) | À recetter (FEAT-037) |
 
 ### Validation
 
@@ -276,6 +279,7 @@ Enveloppe : objet JSON avec `cmd` obligatoire. Une commande inconnue produit
 | `exitKiosk.pin` | égal au PIN des réglages |
 | `screenOff` | admin actif requis, sinon fallback luminosité |
 | `voice.enabled` | obligatoire (`missing enabled`) ; booléen, ou `true`/`false`/`1`/`0`/`on`/`off` en GET |
+| `timer` | `action` obligatoire ; `start` : `seconds` 1-86400, `label` ≤ 32, 5 minuteurs au plus ; `id` > 0 et existant (`timer <n> not found`) ; sans `id`, au moins un minuteur concerné (`no running timer`, `no paused timer`, `no timer`) |
 
 Une validation échouée DOIT produire `400` en HTTP et un événement `error` en MQTT, sans effet
 de bord (exception `CommandRouter.InvalidCommand`).
@@ -299,6 +303,7 @@ Identique en HTTP (`/api/state`) et MQTT (`<base>/state`).
 | `muted` | bool | Flux `music` coupé |
 | `update` | string | Dernière étape OTA, vide si aucune |
 | `voice` | object | `{enabled, status, error, lastText, missingWords}` ; `status` ∈ `off`, `no_permission`, `downloading`, `unpacking`, `loading`, `listening`, `active`, `error` (v0.4.0) |
+| `timers` | array | `{id, label, seconds, state, remaining, endsAt}` ; `state` ∈ `running`, `paused`, `ringing` ; `remaining` en s (arrondi au-dessus) ; `endsAt` en s epoch si `running`, sinon 0 (FEAT-037) |
 | `battery` | int | Pourcentage, `-1` si inconnu |
 | `charging` | bool | En charge |
 | `ip` | string | Première IPv4 non-loopback |
@@ -354,7 +359,8 @@ Fichier `SharedPreferences` **`kiosk`**. Les clés sont stables : aucune migrati
 | `wake_word` | string | `hey jarvis` | 1-4 mots, `[\p{L}' -]`, normalisé en minuscules ; ancienne valeur `ok tablette` effacée au démarrage |
 | `voice_grammar` | string | grammaire par défaut (15 phrases) | `VoiceGrammar.parse` sans erreur : ≤ 50 phrases, ≤ 64 car., `[\p{L}' -]`, uniques ; `| {JSON}` facultatif |
 | `voice_confidence` | int | `70` | 0-100 (% de confiance minimale par mot) |
-| `voice_reply` | bool | `false` | FEAT-030 |
+| `voice_reply` | bool | `false` | FEAT-030 ; pour un minuteur, répète la durée comprise |
+| `voice_timers` | bool | `true` | FEAT-037 : ajoute les phrases de minuteur intégrées (`TimerGrammar`, ~320) à la grammaire |
 | `voice_model_url` | string | `https://alphacephei.com/vosk/models/vosk-model-small-fr-0.22.zip` | `http(s)` ; vide ⇒ défaut |
 | `voice_model_sha256` | string | `cabf6180e177eb9b3a9a9d43a437bd5e549f3a7d09525e5d69a3fed787be12ad` | 64 hex ; vide ⇒ défaut |
 
@@ -384,6 +390,23 @@ sinon `rejected`. Les phrases dont un mot manque au vocabulaire sont retirées
 (`voice.missingWords`) ; un mot-clé hors vocabulaire ⇒ `error`. Nouvel essai après `error` au
 plus toutes les 5 min (heartbeat). Permission `RECORD_AUDIO` : accordée par
 `setPermissionGrantState` en device owner, sinon demandée par l'activité.
+
+## Minuteurs (FEAT-037)
+
+Phrases intégrées (`voice_timers`), ajoutées **après** `voice_grammar` (une phrase utilisateur
+identique l'emporte), hors limite de 50 ; leurs mots absents du modèle les retirent sans les
+lister dans `missingWords`. Départ = début (`minuteur`, `minuteur de`, `lance un minuteur de`,
+`mets un minuteur de`, élision `d'un`/`d'une`) × durée (10-50 s, 1-60 min, quart, demi et trois
+quarts d'heure, 1-4 h, 1 h ¼, 1 h ½, 2 h ½) ⇒ `{"cmd":"timer","action":"start","seconds":N}`.
+Pause, reprise, arrêt : `pause`, `pause minuteur`, `minuteur en pause`,
+`mets le minuteur en pause` ; `reprends|relance|continue le minuteur` ; `stop`, `stop minuteur`,
+`arrête|annule le minuteur`. Réponse TTS propre à la phrase (`Phrase.reply`) si `voice_reply`.
+
+Cycle : `running` ⇄ `paused` ; `running` → `ringing` à l'échéance (réveil de l'écran, phrase,
+bip toutes les 2 s, tu pendant 6 s après le mot-clé) ; `ringing` → retiré par `stop` ou après
+2 min (`expired`). Échéance : `Handler` + `AlarmManager.setExactAndAllowWhileIdle`
+(`ELAPSED_REALTIME_WAKEUP`, `TimerAlarmReceiver`) ; wake lock partiel pendant la sonnerie.
+Persistance : préférences `timers` (hors `kiosk`, jamais exportées), heure murale, `commit()`.
 
 ## Pages locales et bridge
 
@@ -460,3 +483,5 @@ Appliqué seulement si `dpm.isDeviceOwnerApp(packageName)` :
 12. Voix : l'audio n'est jamais écrit ni envoyé ; le micro n'est ouvert que si `voice_enabled`,
     et l'indicateur est visible tant qu'il l'est ; un modèle n'est installé qu'avec la bonne
     empreinte SHA-256 ; une phrase n'agit que par `CommandRouter`.
+13. Minuteurs : la liste n'est modifiée que sur le thread principal ; les autres threads lisent
+    une copie immuable (`Timers.list`, `Timers.snapshot`).
