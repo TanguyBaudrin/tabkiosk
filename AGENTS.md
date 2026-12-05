@@ -133,7 +133,7 @@ Flux : `HTTP` (thread NanoHTTPD) et `MQTT` (thread Paho) → **thread principal*
 - Ne pas remplacer `file:///android_asset/` par un serveur HTTP local pour les pages embarquées :
   la page de statut doit s'afficher même si le service n'est pas prêt.
 
-## État actuel (v0.4.0 codée, recette sur appareil en attente)
+## État actuel (v0.4.2, v0.4.x recettée)
 
 **Implémenté :** WebView kiosque, réglages PIN, HTTP + MQTT, device owner, boot/watchdog, écran,
 luminosité, playlist (retirée en v0.3.1), pages locales, JS bridge, screenshot, TTS/bip. v0.2.0 : API fail-closed,
@@ -151,12 +151,14 @@ v0.3.2 : profils de navigation (`Profiles`, `ProfileManager`), bouton de profil 
 commandes `profile`/`setProfile`/`deleteProfile`, état `profile`/`profiles`, `select` HA.
 v0.3.3 : build de recette OTA ; `CAMERA`/`RECORD_AUDIO` retirées du manifeste (TD-008).
 
-v0.4.0 (à recetter) : voix locale, **Vosk seul** (pas de Porcupine), mot-clé « hey jarvis », grammaire
+v0.4.0 (recettée le 2026-12-05) : voix locale, **Vosk seul** (pas de Porcupine), mot-clé « hey jarvis », grammaire
 fermée (`voice_grammar`, `| {commande}` facultatif), modèle FR téléchargé à la demande (SHA-256
 obligatoire), commande `voice`, état `voice`, événement `voice`, `switch/voice` HA, point d'écoute.
 `RECORD_AUDIO` revenue avec elle.
 
-Minuteurs (FEAT-037, à recetter) : commande `timer`, ~320 phrases vocales intégrées
+v0.4.1 : `/admin` (FEAT-036), wake lock + `WifiLock` dans `KioskService` (BUG-017).
+
+Minuteurs (FEAT-037, v0.4.2, recettés le 2026-12-05) : commande `timer`, ~320 phrases vocales intégrées
 (`voice_timers`, ajoutées après `voice_grammar`), overlay, état `timers`, événement `timer`.
 Ne jamais modifier la liste des minuteurs hors du thread principal.
 
@@ -169,7 +171,7 @@ un package HA (`docs/how-to/mettre-a-jour-depuis-home-assistant.md`), à recette
 **Limites à garder en tête :** WebView d'Android 8.1 non corrigée, capture par dessin logiciel
 (parfois noire), watchdog inexact de 5 min, HTTP en clair. Voir `docs/explication/limites.md`.
 
-**Statut :** v0.2.0 recettée (`Fait`). Les FEAT des v0.3.0 à v0.3.3 sont `À recetter` dans
+**Statut :** v0.2.0 et v0.4.x recettées (`Fait`). Les FEAT des v0.3.0 à v0.3.3 sont `À recetter` dans
 `specs/06-backlog.md` (sections « Statut v0.3.x ») : ne pas les passer `Fait` sans test sur la Tab A.
 Tests JVM : `mise exec -- ./gradlew :app:testReleaseUnitTest` (logique pure uniquement).
 Ne jamais journaliser de token, mot de passe ou PIN dans `KioskLog` (exposé par `/api/logs`).

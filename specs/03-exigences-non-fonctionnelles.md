@@ -131,8 +131,8 @@ Environnement de référence : build release signé, tablette chargée, Wi-Fi 5 
 |---|---|---|---|
 | NFR-PRIV-01 | Aucune télémétrie | 0 requête sortante non configurée | Fait |
 | NFR-PRIV-02 | Aucun compte | Aucune connexion Google | Fait |
-| NFR-PRIV-03 | Aucune donnée audio persistée | 0 fichier audio | À recetter (v0.4.0 : audio en mémoire uniquement) |
-| NFR-PRIV-04 | Indicateur d'écoute visible | Voyant pendant l'écoute | À recetter (FEAT-027) |
+| NFR-PRIV-03 | Aucune donnée audio persistée | 0 fichier audio | Fait (recetté le 2026-12-05 : audio en mémoire uniquement) |
+| NFR-PRIV-04 | Indicateur d'écoute visible | Voyant pendant l'écoute | Fait (FEAT-027, recetté le 2026-12-05) |
 | NFR-PRIV-05 | Mot de passe MQTT non exposé | Jamais dans l'état ou les logs | Fait (état), à garantir avec les logs |
 
 ## Légal et distribution

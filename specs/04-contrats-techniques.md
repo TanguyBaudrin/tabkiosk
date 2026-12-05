@@ -93,7 +93,7 @@ reposte via `dispatchOnMain` (attente ≤ 10 s) ; `MqttManager` reposte via
 | Méthode | Route | Auth | Réponse | Statut |
 |---|---|---|---|---|
 | GET | `/health` | non | `{"ok":true}` | Fait |
-| GET | `/admin`, `/admin/` | non | `text/html` (`assets/admin/index.html`) | À recetter (FEAT-036) |
+| GET | `/admin`, `/admin/` | non | `text/html` (`assets/admin/index.html`) | Fait (FEAT-036) |
 | GET | `/` et `/index.html` | oui | `status.html` | Fait |
 | GET | `/local/<page>` | oui | une des 4 pages HTML (liste blanche), sinon `404` | Fait (BUG-012) |
 | GET | `/api/state` | oui | snapshot d'état | Fait |
@@ -102,7 +102,7 @@ reposte via `dispatchOnMain` (attente ≤ 10 s) ; `MqttManager` reposte via
 | GET | `/api/show?url=` | oui | `{"ok":true}`, `400` si absente/refusée, `500` si échec | Fait (BUG-002) |
 | POST | `/api/command` | oui | réponse de commande, statut selon l'issue | Fait |
 | GET | `/api/command?cmd=…` | oui | réponse de commande ; paramètre non scalaire ⇒ `400` | Fait (BUG-016) |
-| GET | `/api/config[?secrets=1][&defaults=1]` | oui | `{"ok":true,"config":{…}}`, secrets omis par défaut ; `defaults=1` ajoute les valeurs par défaut des clés absentes | À recetter (FEAT-003, FEAT-036) |
+| GET | `/api/config[?secrets=1][&defaults=1]` | oui | `{"ok":true,"config":{…}}`, secrets omis par défaut ; `defaults=1` ajoute les valeurs par défaut des clés absentes | À recetter (FEAT-003) ; `defaults=1` fait (FEAT-036) |
 | POST | `/api/config` | oui | `{"ok":true,"applied":[…]}` ou `400` (tout ou rien) | À recetter (FEAT-003) |
 | GET | `/api/screenshot[?scale&format&quality]` | oui | `image/png` / `image/jpeg`, `400` si paramètre invalide, `503` | À recetter (FEAT-012) |
 | OPTIONS | `*` | non | préflight CORS | Fait |
@@ -255,8 +255,8 @@ Enveloppe : objet JSON avec `cmd` obligatoire. Une commande inconnue produit
 | `restart` | — | relance l'activité | Fait |
 | `reboot` | — | `dpm.reboot` après 1 s, device owner requis | À recetter (FEAT-004) |
 | `update` | `url`, `sha256` | OTA en arrière-plan, répond `status:"downloading"` | À recetter (FEAT-015) |
-| `voice` | `enabled` | enregistre `voice_enabled`, applique (`Voice.sync`), répond `voice` (objet d'état) | À recetter (FEAT-029) |
-| `timer` | `action` ∈ `start` (`seconds`, `label`), `pause`, `resume`, `stop` (`id` facultatif) | minuteur en surimpression ; sans `id` : tous ceux concernés, `stop` = ceux qui sonnent s'il y en a, sinon tous ; répond `timers` (+ `id` pour `start`) | À recetter (FEAT-037) |
+| `voice` | `enabled` | enregistre `voice_enabled`, applique (`Voice.sync`), répond `voice` (objet d'état) | Fait (FEAT-029) |
+| `timer` | `action` ∈ `start` (`seconds`, `label`), `pause`, `resume`, `stop` (`id` facultatif) | minuteur en surimpression ; sans `id` : tous ceux concernés, `stop` = ceux qui sonnent s'il y en a, sinon tous ; répond `timers` (+ `id` pour `start`) | Fait (FEAT-037) |
 
 ### Validation
 
