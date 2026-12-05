@@ -27,6 +27,8 @@ open source à Fully Kiosk.
   Assistant, point d'écoute visible à l'écran.
 - **Réglages protégés par PIN**, accessibles en tapant 5 fois dans le coin supérieur gauche ;
   sortie temporaire du kiosque par le même PIN.
+- **Interface d'administration web** (`http://<ip>:8080/admin`) : état, pilotage, capture, journaux
+  et réglages depuis un navigateur du LAN, avec le token HTTP.
 - **Journaux consultables à distance** (`GET /api/logs`, 200 dernières lignes).
 - **Exploitation sans câble** : mise à jour OTA de l'APK (même signature), export/import de la
   configuration, redémarrage distant, découverte **Home Assistant**, volume, veille programmée,

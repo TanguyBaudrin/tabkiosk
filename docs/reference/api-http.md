@@ -5,7 +5,7 @@ Toutes les réponses sont en UTF-8, avec `Cache-Control: no-store` et CORS `*`.
 
 ## Authentification
 
-Sauf `/health`, chaque requête exige le token configuré, au choix :
+Sauf `/health` et `/admin`, chaque requête exige le token configuré, au choix :
 
 - en-tête `X-Token: <token>` ;
 - paramètre de requête `?token=<token>`.
@@ -24,7 +24,8 @@ Par adresse IP cliente, par fenêtre d'une minute :
   jusqu'à la fin de la minute, même avec le bon token ;
 - au-delà de `http_rate_limit` requêtes authentifiées (défaut **60**, `0` = illimité) → `429`.
 
-La réponse `429` porte l'en-tête `Retry-After: 60`. `/health` n'est jamais limité.
+La réponse `429` porte l'en-tête `Retry-After: 60`. `/health` et `/admin` ne sont jamais limités
+(les appels que fait la page `/admin` vers `/api/*` le sont).
 
 ```
 GET /api/state
@@ -36,6 +37,7 @@ X-Token: 4f2c…
 | Méthode | Route | Auth | Description |
 |---|---|---|---|
 | `GET` | `/health` | non | Sonde de vie, `{"ok":true}` |
+| `GET` | `/admin` `/admin/` | non | [Interface d'administration](../how-to/administrer-depuis-un-navigateur.md) : page statique sans donnée, le token est saisi dans la page (v0.4.x) |
 | `GET` | `/` `/index.html` | oui | Page de statut locale (`status.html`) |
 | `GET` | `/local/<page>` | oui | Page embarquée : `status`, `screensaver`, `offline`, `alert` (suffixe `.html` optionnel) ; tout autre chemin → `404` |
 | `GET` | `/api/state` | oui | Snapshot d'état |
@@ -44,7 +46,7 @@ X-Token: 4f2c…
 | `GET` | `/api/show?url=…` | oui | Charge une URL ; schéma refusé → `400` |
 | `POST` | `/api/command` | oui | Corps JSON = une [commande](commandes.md) |
 | `GET` | `/api/command?cmd=…&…` | oui | Variante en paramètres d'URL |
-| `GET` | `/api/config` | oui | Export de la configuration (sans secrets ; `?secrets=1` pour les inclure) |
+| `GET` | `/api/config` | oui | Export de la configuration (sans secrets ; `?secrets=1` pour les inclure, `?defaults=1` pour ajouter les valeurs par défaut des clés jamais modifiées) |
 | `POST` | `/api/config` | oui | Import d'une configuration JSON |
 | `GET` | `/api/screenshot?scale=…&format=…&quality=…` | oui | Capture PNG ou JPEG de la page courante |
 | `OPTIONS` | `*` | non | Préflight CORS |
@@ -215,6 +217,9 @@ Export :
 
 - Les clés sont celles de la [configuration](configuration.md). Sans `?secrets=1`, `http_token`,
   `mqtt_pass`, `pin` et `mqtt_client_key` sont omis.
+- Par défaut, seules les clés déjà enregistrées sont exportées. Avec `?defaults=1`, les clés jamais
+  modifiées apparaissent aussi avec leur valeur par défaut (formulaire de `/admin`). Combinable
+  avec `?secrets=1`.
 - L'import accepte l'objet `config` ou l'enveloppe complète de l'export. Seules les clés présentes
   sont modifiées : un export sans secrets conserve donc le token, le PIN et les mots de passe de
   la tablette cible.

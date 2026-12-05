@@ -41,7 +41,7 @@ Les identifiants sont stables : ne pas les renuméroter.
 | ID | Exigence | Prio | Statut | Critère d'acceptation | Implémentation |
 |---|---|---|---|---|---|
 | FR-HTTP-01 | Le serveur DOIT être activable/désactivable et écouter sur le port configuré | P1 | Fait | Port changé ⇒ écoute sur le nouveau port | `HttpApiServer` |
-| FR-HTTP-02 | Toutes les routes sauf `/health` DOIVENT exiger le token | P0 | Fait | Sans token ⇒ 401 ; token vide ⇒ refus | `HttpApiServer.authorized` (fail-closed, temps constant) |
+| FR-HTTP-02 | Toutes les routes sauf `/health` et `/admin` DOIVENT exiger le token | P0 | Fait | Sans token ⇒ 401 ; token vide ⇒ refus | `HttpApiServer.authorized` (fail-closed, temps constant) |
 | FR-HTTP-03 | `GET /api/state` DOIT renvoyer le snapshot d'état | P0 | Fait | JSON conforme au schéma | `State.snapshot` |
 | FR-HTTP-04 | `GET /api/show?url=` DOIT valider l'URL et répondre 400 si refusée | P1 | Fait | Schéma `ftp://` ⇒ 400, aucun crash | `/api/show` → `CommandRouter.execute` (statut 400/500) |
 | FR-HTTP-05 | `POST /api/command` DOIT exécuter une commande JSON | P0 | Fait | Même effet qu'en MQTT | `CommandRouter.dispatch` |
@@ -55,6 +55,17 @@ Les identifiants sont stables : ne pas les renuméroter.
 | FR-HTTP-13 | Le token DEVRAIT être comparé en temps constant et les requêtes limitées | P2 | À recetter | Pas de mesure de timing exploitable | `MessageDigest.isEqual`, `RateLimiter` (10 échecs/min, `http_rate_limit`) |
 | FR-HTTP-14 | HTTPS sur l'API locale | P3 | Abandonné | — | Hors périmètre LAN |
 | FR-HTTP-15 | La capture DEVRAIT accepter échelle, format JPEG et qualité | P2 | À recetter | `scale=0.5&format=jpeg` ⇒ image réduite | `screenshot(session)` (FEAT-012) |
+
+## Administration web (FEAT-036, à recetter)
+
+| ID | Exigence | Prio | Statut | Critère d'acceptation | Implémentation |
+|---|---|---|---|---|---|
+| FR-ADM-01 | `GET /admin` DOIT servir une page statique sans donnée ni effet | P1 | À recetter | Page servie sans token ; aucune donnée de l'appareil dans la réponse | `HttpApiServer.admin`, `assets/admin/index.html` |
+| FR-ADM-02 | Le token DOIT être saisi dans la page et envoyé seulement en en-tête `X-Token` | P0 | À recetter | Aucune URL de requête ne contient le token ; `401` ⇒ retour à la connexion | `index.html` (`sessionStorage`, `localStorage` si « Se souvenir ») |
+| FR-ADM-03 | La page DOIT afficher l'état, les journaux et la capture | P2 | À recetter | État rafraîchi toutes les 5 s, journaux et capture à la demande ou en automatique | `/api/state`, `/api/logs`, `/api/screenshot` |
+| FR-ADM-04 | La page DOIT piloter l'appareil par les commandes existantes | P1 | À recetter | Écran, URL, luminosité, volume, voix, profil, raccourcis, OTA, redémarrage : même effet qu'en HTTP | `/api/command` → `CommandRouter` |
+| FR-ADM-05 | La page DOIT modifier les réglages par `/api/config`, sans lire les secrets | P1 | À recetter | Seules les clés modifiées sont envoyées ; valeur invalide ⇒ message, rien modifié ; secrets en écriture seule | `/api/config?defaults=1`, `POST /api/config` |
+| FR-ADM-06 | La page NE DOIT pas pouvoir exécuter de contenu reçu ni être intégrée | P0 | À recetter | CSP `default-src 'none'`, `frame-ancestors 'none'` ; données insérées en texte | en-têtes de `admin()`, `textContent` |
 
 ## MQTT
 

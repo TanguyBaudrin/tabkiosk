@@ -19,7 +19,7 @@ les protections en place et ce qui reste à la charge de l'exploitant.
 ### Token HTTP
 
 - Généré aléatoirement (16 caractères hexadécimaux) au premier lancement.
-- Exigé sur toutes les routes sauf `/health`.
+- Exigé sur toutes les routes sauf `/health` et la page statique `/admin`.
 - **Fail-closed** depuis la v0.2.0 : un token configuré vide refuse toutes les routes protégées
   (`401`) au lieu de les ouvrir ; un token vide est régénéré à l'enregistrement et au démarrage.
 - Comparaison en temps constant (`MessageDigest.isEqual`). Pas encore de limitation de débit
@@ -31,6 +31,23 @@ les protections en place et ce qui reste à la charge de l'exploitant.
 - `/local/` ne sert que les quatre pages embarquées, par liste blanche : aucun chemin arbitraire.
 - Corps de requête limité à 64 Ko (`413` au-delà).
 - Journaux (`/api/logs`) en mémoire, sans token, mot de passe ni PIN, URL sans chaîne de requête.
+
+### Interface d'administration `/admin` (v0.4.x)
+
+- Publique comme `/health`, car elle ne contient **aucune donnée** et n'agit pas d'elle-même :
+  c'est un fichier HTML embarqué (`assets/admin/index.html`). Tout ce qu'elle affiche ou modifie
+  passe par `/api/*`, avec le token, la limitation de débit et la validation habituelles.
+- Le token est saisi dans la page et envoyé **uniquement** dans l'en-tête `X-Token`, jamais dans
+  l'URL (pas de fuite dans l'historique, les journaux ou un proxy). Il est gardé en
+  `sessionStorage` (onglet), ou en `localStorage` si **Se souvenir** est coché : ne cocher que
+  sur un poste de confiance. Un `401` déconnecte la page.
+- En-têtes : CSP stricte (`default-src 'none'`, `connect-src 'self'`, aucun script ou style
+  externe), `frame-ancestors 'none'` et `X-Frame-Options: DENY` (pas d'intégration dans une
+  autre page), `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, pas d'en-tête CORS.
+- Les données reçues sont insérées en texte (`textContent`), jamais en HTML.
+- Les secrets (PIN, mot de passe MQTT, clé client) sont en écriture seule : la page ne les lit
+  pas (`/api/config` sans `secrets=1`). Le token HTTP ne s'y modifie pas.
+- Limite : HTTP en clair. Le token circule en clair sur le LAN, comme avec `curl`.
 
 ### Limitation de débit (v0.3.0)
 

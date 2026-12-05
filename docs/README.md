@@ -31,6 +31,7 @@ et une page ne mélange pas plusieurs besoins.
 ### How-to — résoudre un problème
 
 - [Piloter en HTTP](how-to/piloter-en-http.md)
+- [Administrer depuis un navigateur](how-to/administrer-depuis-un-navigateur.md)
 - [Piloter en MQTT (Mosquitto)](how-to/piloter-en-mqtt.md)
 - [Intégrer Home Assistant](how-to/integrer-home-assistant.md)
 - [Configurer les raccourcis de la barre de gauche](how-to/configurer-les-raccourcis.md)

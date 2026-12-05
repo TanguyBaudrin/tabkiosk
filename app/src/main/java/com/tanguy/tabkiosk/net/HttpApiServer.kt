@@ -44,6 +44,8 @@ class HttpApiServer(
         val uri = session.uri ?: "/"
 
         if (uri == "/health") return cors(json(200, """{"ok":true}"""))
+        // FEAT-036: static page without any data; everything it shows comes from the token-protected API.
+        if (uri == "/admin" || uri == "/admin/") return admin()
 
         // FEAT-017: an IP that failed authentication too often is refused before any check.
         val ip = session.remoteIpAddress ?: "?"
@@ -111,8 +113,9 @@ class HttpApiServer(
     private fun config(session: NanoHTTPD.IHTTPSession): NanoHTTPD.Response {
         if (session.method == NanoHTTPD.Method.GET) {
             val secrets = session.parameters["secrets"]?.firstOrNull() == "1"
+            val defaults = session.parameters["defaults"]?.firstOrNull() == "1"
             if (secrets) KioskLog.w("http", "export de configuration avec secrets")
-            return json(200, JSONObject().put("ok", true).put("config", config.exportJson(secrets)).toString())
+            return json(200, JSONObject().put("ok", true).put("config", config.exportJson(secrets, defaults)).toString())
         }
         if (session.method != NanoHTTPD.Method.POST) return errorJson(405, "use GET or POST")
         val body = jsonBody(session) ?: return errorJson(400, "missing json body")
@@ -271,6 +274,31 @@ class HttpApiServer(
             newFixedLengthResponse(NanoHTTPD.Response.Status.OK, "text/html; charset=utf-8", text)
         } catch (_: Exception) {
             newFixedLengthResponse(NanoHTTPD.Response.Status.NOT_FOUND, "text/plain", "not found")
+        }
+    }
+
+    /**
+     * FEAT-036: admin page (`assets/admin/index.html`). Public like `/health` because it holds no
+     * data and runs nothing by itself: the token is typed in the page and sent as `X-Token`
+     * to the API, never put in the URL. Strict CSP, no framing, no cache, no CORS header.
+     */
+    private fun admin(): NanoHTTPD.Response {
+        val text = try {
+            context.assets.open("admin/index.html").bufferedReader().use { it.readText() }
+        } catch (_: Exception) {
+            return newFixedLengthResponse(NanoHTTPD.Response.Status.NOT_FOUND, "text/plain", "not found")
+        }
+        return newFixedLengthResponse(NanoHTTPD.Response.Status.OK, "text/html; charset=utf-8", text).apply {
+            addHeader(
+                "Content-Security-Policy",
+                "default-src 'none'; connect-src 'self'; img-src 'self' blob:; " +
+                    "style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; " +
+                    "frame-ancestors 'none'; base-uri 'none'",
+            )
+            addHeader("X-Frame-Options", "DENY")
+            addHeader("X-Content-Type-Options", "nosniff")
+            addHeader("Referrer-Policy", "no-referrer")
+            addHeader("Cache-Control", "no-store")
         }
     }
 

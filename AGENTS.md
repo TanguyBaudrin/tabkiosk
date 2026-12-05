@@ -73,6 +73,7 @@ sont définis dans `mise.toml`.
 | `ui/ShortcutBar.kt`, `ui/FaviconCache.kt` | barre de 5 raccourcis à gauche ; favicons sur thread unique, cache `cacheDir/favicons` 7 j |
 | `core/Voice.kt`, `VoiceGrammar.kt`, `VoiceModel.kt` | voix : thread `tabkiosk-voice` (Vosk, `AudioRecord`), décisions pures testées JVM, modèle téléchargé + SHA-256 + vocabulaire |
 | `assets/local/*.html` | pages embarquées : `status`, `screensaver`, `offline`, `alert` |
+| `assets/admin/index.html` | interface d'administration web servie par `/admin` (statique, token saisi dans la page, `textContent` seulement) |
 
 Flux : `HTTP` (thread NanoHTTPD) et `MQTT` (thread Paho) → **thread principal** →
 `CommandRouter.dispatch` → `UiHolder.ui` → WebView. Le bridge JS repasse aussi par `runOnUiThread`.
@@ -89,7 +90,8 @@ Flux : `HTTP` (thread NanoHTTPD) et `MQTT` (thread Paho) → **thread principal*
   `04-contrats-techniques.md` si l'interface change).
 - Les URLs autorisées sont définies par `CommandRouter.isAllowed()` : `http(s)`, `file:///android_asset/`, `about:`.
 - Le bridge JS s'appelle `TabKiosk` et n'autorise les commandes que sur les pages locales.
-- Le token HTTP est exigé partout sauf `/health` ; ne pas créer de route non authentifiée qui
+- Le token HTTP est exigé partout sauf `/health` et `/admin` (page statique sans donnée, FEAT-036) ;
+  ne pas créer de route non authentifiée qui
   pilote l'appareil.
 
 ## Pièges / ne pas faire
