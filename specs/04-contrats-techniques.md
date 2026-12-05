@@ -58,7 +58,9 @@ reposte via `dispatchOnMain` (attente ≤ 10 s) ; `MqttManager` reposte via
 
 - Une seule instance de `KioskActivity` (`singleTask`), enregistrée dans `UiHolder` à
   `onCreate`/`onResume`, retirée si c'est encore elle à `onDestroy`.
-- Une seule instance de `KioskService` (`instance`), `START_STICKY`, foreground.
+- Une seule instance de `KioskService` (`instance`), `START_STICKY`, foreground. Tant qu'il
+  tourne, il tient un `PARTIAL_WAKE_LOCK` et un `WifiLock` `WIFI_MODE_FULL_HIGH_PERF` : écran
+  éteint, le CPU et le Wi-Fi restent éveillés pour MQTT, HTTP et la voix (BUG-017).
 - `KioskService.start()` est idempotent ; **le service NE DOIT PAS redémarrer ses transports si
   leur configuration n'a pas changé**. Empreinte comparée : `http_enabled`, `http_port`,
   `mqtt_enabled`, `mqtt_uri`, `mqtt_user`, `mqtt_pass`, topic de base, `device_id`. Le serveur

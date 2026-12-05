@@ -23,6 +23,7 @@ La 0.3.3 est publiée par la CI (Release `v0.3.3`) et **installée par OTA sur l
 
 | # | Tâche | Pourquoi maintenant | Réf. |
 |---|---|---|---|
+| 0 | Recetter BUG-017 : écran éteint ⇒ la tablette reste disponible dans HA, commandes et mot-clé reçus | Signalé le 2026-12-05 sur la 0.4.0 | BUG-017 |
 | 1 | Recetter les cas de refus OTA : APK debug (`signature mismatch`), mauvais `sha256`, retour à 0.3.2 (`downgrade refused`) | Dernier critère de FEAT-015 | FEAT-015 |
 | 2 | Recetter la découverte HA (entités, raccourcis, `select` profil) | Critère de sortie v0.3.0/v0.3.1 | FEAT-016, FEAT-031, FEAT-033 |
 | 3 | Finir les critères FEAT-034 (PIN, 5 échecs, reboot, sessions « Commun ») et dérouler les autres recettes v0.3.x | Clore v0.3.x | 05-roadmap |
@@ -138,6 +139,7 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 | BUG-014 | P2 | Config | S | `deviceId` peut être vide ⇒ topic `tabkiosk/` et client ID `tabkiosk-` | Identifiant vide refusé ou régénéré ; topic toujours valide |
 | BUG-015 | P1 | Audio | M | TTS recréé à chaque `speak`, jamais libéré, course possible entre appels | Moteur unique, `shutdown` maîtrisé, 10 appels rapides sans crash, dernier message prononcé |
 | BUG-016 | P2 | HTTP | S | `GET /api/command` ne peut pas exprimer `urls[]` ; échec ambigu | `400` explicite pour les paramètres non scalaires, ou support d'un paramètre `payload` JSON |
+| BUG-017 | P1 | Service | S | Écran éteint ⇒ appareil « indisponible » dans HA (constaté le 2026-12-05 en 0.4.0). Cause probable : aucun wake lock, le CPU se suspend et le Wi-Fi s'économise, le keep-alive Paho (30 s) s'arrête, le broker publie le LWT `offline` ; commandes MQTT/HTTP et mot-clé vocal perdus jusqu'au réveil — **À recetter** : `PARTIAL_WAKE_LOCK` + `WifiLock` `FULL_HIGH_PERF` tenus par `KioskService` | Écran éteint 30 min : `state` reste `online` dans HA, `screenOn` depuis HA rallume l'écran, « Hey Jarvis » rallume l'écran, aucune « connexion perdue » dans `/api/logs` |
 
 ## Fonctionnalités — v0.2.0
 

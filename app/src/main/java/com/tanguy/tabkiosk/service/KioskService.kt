@@ -37,6 +37,15 @@ class KioskService : Service() {
     private var http: HttpApiServer? = null
     private var mqtt: MqttManager? = null
 
+    /**
+     * BUG-017: with the screen off the CPU suspends and Wi-Fi powers down; Paho's keep-alive
+     * then stops, the broker publishes the LWT `offline` and HA shows the tablet unavailable
+     * (commands and the voice wake word are lost too). A wall display is on mains power: keep
+     * the CPU and Wi-Fi awake for as long as the service runs. The screen still turns off.
+     */
+    private var cpuLock: android.os.PowerManager.WakeLock? = null
+    private var wifiLock: android.net.wifi.WifiManager.WifiLock? = null
+
     /** Transport configuration currently applied; see [ensureTransports] (BUG-004). */
     private var appliedFingerprint: String? = null
 
@@ -78,6 +87,7 @@ class KioskService : Service() {
             },
         )
         Watchdog.schedule(this)
+        acquireLocks()
         ensureTransports()
         Voice.sync(this)
         handler.post(heartbeat)
@@ -108,9 +118,33 @@ class KioskService : Service() {
         stopTransports()
         Voice.stop()
         Speaker.shutdown()
+        releaseLocks()
         KioskLog.w("service", "arrêté")
         if (instance === this) instance = null
         super.onDestroy()
+    }
+
+    @Suppress("WakelockTimeout")
+    private fun acquireLocks() {
+        runCatching {
+            val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+            cpuLock = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "tabkiosk:service")
+                .apply { setReferenceCounted(false); acquire() }
+        }.onFailure { KioskLog.e("service", "wake lock CPU refusé : ${it.message}") }
+        runCatching {
+            val wifi = applicationContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager
+            @Suppress("DEPRECATION")
+            wifiLock = wifi.createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "tabkiosk:service")
+                .apply { setReferenceCounted(false); acquire() }
+        }.onFailure { KioskLog.e("service", "verrou Wi-Fi refusé : ${it.message}") }
+        KioskLog.i("service", "CPU et Wi-Fi maintenus éveillés (écran éteint compris)")
+    }
+
+    private fun releaseLocks() {
+        runCatching { if (cpuLock?.isHeld == true) cpuLock?.release() }
+        runCatching { if (wifiLock?.isHeld == true) wifiLock?.release() }
+        cpuLock = null
+        wifiLock = null
     }
 
     private fun fingerprint(): String = listOf(
