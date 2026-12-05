@@ -64,7 +64,16 @@ version.
 
 ## 3. Installer la Release sur la tablette (OTA)
 
-Le dépôt étant public, l'APK se télécharge sans authentification :
+Le dépôt étant public, l'APK se télécharge sans authentification. Le plus simple :
+
+```bash
+mise run ota            # dernière Release
+mise run ota 0.3.3      # version précise
+```
+
+La tâche lit `KIOSK_URL` et `KIOSK_TOKEN` dans `mise.local.toml` (non versionné, voir
+[Référence des scripts](../reference/scripts.md#réglages-locaux--miselocaltoml)), récupère
+l'empreinte de la Release, lance `update` et suit l'installation. Équivalent manuel :
 
 ```bash
 V=0.3.3

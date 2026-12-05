@@ -13,3 +13,6 @@ captures/
 
 # APK copiés pour la recette OTA
 dist/
+
+# Réglages locaux mise (token de la tablette)
+mise.local.toml

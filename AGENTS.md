@@ -33,6 +33,7 @@ mise run build          # ./gradlew :app:assembleRelease
 mise run debug          # ./gradlew :app:assembleDebug
 mise run install        # build + adb install -r
 mise run device-owner   # dpm set-device-owner (tablette neuve, sans compte)
+mise run ota [version]  # OTA depuis une GitHub Release (KIOSK_URL/KIOSK_TOKEN dans mise.local.toml)
 
 mise exec -- adb devices
 mise exec -- ./gradlew :app:assembleRelease
@@ -95,7 +96,7 @@ Flux : `HTTP` (thread NanoHTTPD) et `MQTT` (thread Paho) → **thread principal*
 - **Ne jamais appeler une méthode WebView ou `window.attributes` depuis un thread de fond.**
   Les deux transports repostent déjà sur le thread principal — garder ce contrat.
 - **Ne pas exposer le port 8080 hors LAN** et ne pas désactiver le token.
-- **Ne pas committer** `keystore/`, `keystore.properties`, `.android-sdk/`, `.android/`,
+- **Ne pas committer** `keystore/`, `keystore.properties`, `mise.local.toml` (token de la tablette), `.android-sdk/`, `.android/`,
   `local.properties`, `app/build/`, `.gradle/`.
 - **CI** (`.github/workflows/build.yml`) : signe avec les secrets `KEYSTORE_*`/`KEY_*` et refuse tout
   certificat ≠ `EXPECTED_CERT_SHA256`. Ne jamais modifier cette empreinte ni afficher les secrets ;

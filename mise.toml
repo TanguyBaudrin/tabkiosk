@@ -28,3 +28,7 @@ run = "adb install -r app/build/outputs/apk/release/app-release.apk"
 [tasks.device-owner]
 description = "Make TabKiosk device owner (factory-fresh device, no accounts)"
 run = "adb shell dpm set-device-owner com.tanguy.tabkiosk/.admin.KioskDeviceAdmin"
+
+[tasks.ota]
+description = "Install a GitHub Release on the tablet over the air (default: latest)"
+run = "scripts/ota.sh"
