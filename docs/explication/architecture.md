@@ -155,6 +155,25 @@ Objectif : des cookies et sessions séparés par personne, tout le reste commun.
 - Le vocabulaire du modèle est extrait une fois à l'installation (`vocab.txt`, table de symboles
   de `graph/Gr.fst`) pour signaler les mots de la grammaire que le modèle ne connaît pas.
 
+## Minuteurs (FEAT-037)
+
+- Une seule commande `timer` (`start`, `pause`, `resume`, `stop`), passée par `CommandRouter`
+  quelle que soit l'origine : phrase vocale, HTTP, MQTT, boutons de la carte à l'écran.
+- La voix ne connaît pas de « nombre » : `TimerGrammar` génère ~320 phrases (« minuteur cinq
+  minutes »…), chacune avec sa commande, et `Voice` les ajoute après celles de l'utilisateur
+  (`VoiceGrammar.merge`). Une phrase intégrée n'est donc qu'une ligne de grammaire de plus :
+  mêmes règles de confiance, même routeur.
+- `TimerBook` (pur, testé JVM) tient les minuteurs et leurs transitions sur une horloge
+  monotone fournie par l'appelant. `Timers` (thread principal) l'habille : persistance dans un
+  fichier de préférences à part (`timers`, en heure murale, jamais exporté), événements MQTT
+  `timer`, `KioskUi.refreshTimers`, et une copie immuable pour `State.snapshot` appelé depuis
+  les threads HTTP/MQTT.
+- Échéance programmée deux fois : `Handler` (écran allumé) et alarme exacte
+  `setExactAndAllowWhileIdle` (`TimerAlarmReceiver`), qui réveille le CPU écran éteint.
+  `Timers.evaluate` est idempotent : le second appel ne fait rien.
+- `TimerOverlay` lit l'état et redessine le décompte toutes les 250 ms tant qu'un minuteur tourne
+  ou sonne ; il ne décide de rien.
+
 ## Règles de threading
 
 | Opération | Thread obligatoire |

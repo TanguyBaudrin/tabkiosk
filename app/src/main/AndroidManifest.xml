@@ -84,5 +84,9 @@
         <receiver
             android:name=".core.UpdateStatusReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".core.TimerAlarmReceiver"
+            android:exported="false" />
     </application>
 </manifest>

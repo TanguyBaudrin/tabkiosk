@@ -47,7 +47,17 @@ object VoiceGrammar {
         "quelle heure est-il",
     ).joinToString("\n")
 
-    data class Phrase(val text: String, val command: String?)
+    /** [reply] replaces « D'accord » when `voice_reply` is on (built-in timer phrases, FEAT-037). */
+    data class Phrase(val text: String, val command: String?, val reply: String? = null)
+
+    /**
+     * User phrases first, then the [builtIn] ones whose text is not already taken: a user
+     * phrase always wins (FEAT-037).
+     */
+    fun merge(user: List<Phrase>, builtIn: List<Phrase>): List<Phrase> {
+        val taken = user.mapTo(HashSet()) { it.text }
+        return user + builtIn.filter { taken.add(it.text) }
+    }
 
     data class Parsed(val phrases: List<Phrase>, val errors: List<String>)
 

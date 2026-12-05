@@ -47,6 +47,7 @@ corrigés. Une fonctionnalité non décrite ici n'est pas engagée.
   dans l'app ([how-to](../docs/how-to/mettre-a-jour-depuis-home-assistant.md)), à recetter.
 - OTA et découverte Home Assistant : implémentées (v0.3.0), **à recetter**.
 - v0.4.0 : voix locale (« hey jarvis », Vosk seul, grammaire fermée), **à recetter**.
+- Minuteurs à la voix en surimpression (FEAT-037), **à recetter**.
 - Réveil caméra/mouvement, tests instrumentés : **non faits** (voir [06-backlog.md](06-backlog.md)).
 - Points critiques identifiés (P0/P1) : **authentification HTTP fail-open si le token est vide**,
   index de playlist `next`/`prev` incorrect, redémarrage des transports à chaque ouverture de

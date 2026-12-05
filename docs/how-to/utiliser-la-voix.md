@@ -47,6 +47,9 @@ reste est ignoré. Si le mot-clé est bien entendu mais la phrase inconnue, un �
 `rejected` est publié (et « Je n'ai pas compris » est prononcé si **Répondre à voix haute** est
 coché).
 
+Des phrases de **minuteur** sont aussi reconnues sans rien ajouter (« Hey Jarvis, minuteur cinq
+minutes ») : voir [Utiliser les minuteurs](utiliser-les-minuteurs.md).
+
 ## 4. Faire agir Home Assistant
 
 Chaque phrase reconnue publie un événement sur `<base>/event` :

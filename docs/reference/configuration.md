@@ -47,7 +47,8 @@ Accès : 5 taps dans le coin supérieur gauche → PIN (défaut `1234`). Le PIN 
 | Mot-clé | `wake_word` | string | `hey jarvis` | 1 à 4 mots, lettres, `'` et `-` ; mis en minuscules. L'ancien défaut inutilisé `ok tablette` est remplacé au démarrage |
 | Phrases reconnues | `voice_grammar` | string (multiligne) | 15 phrases | Une phrase par ligne, `\| {commande JSON}` facultatif ; `#` = commentaire ; 50 phrases, 64 caractères max ; voir [Voix](#voix) |
 | Confiance minimale | `voice_confidence` | int 0-100 | `70` | Confiance Vosk minimale de chaque mot, en % |
-| Répondre à voix haute | `voice_reply` | bool | `false` | « D'accord », « Je n'ai pas pu le faire », « Je n'ai pas compris » |
+| Répondre à voix haute | `voice_reply` | bool | `false` | « D'accord », « Je n'ai pas pu le faire », « Je n'ai pas compris » ; pour un minuteur, la durée comprise (« Minuteur de cinq minutes ») |
+| Minuteurs à la voix | `voice_timers` | bool | `true` | Ajoute à la grammaire les phrases de minuteur intégrées (~320) ; voir [Voix](#voix) |
 | URL du modèle Vosk | `voice_model_url` | string | modèle `vosk-model-small-fr-0.22` sur alphacephei.com | `http(s)` ; zip téléchargé une fois |
 | SHA-256 du modèle | `voice_model_sha256` | string 64 hex | `cabf6180…12ad` | **Obligatoire** : un zip d'empreinte différente est refusé |
 
@@ -145,8 +146,13 @@ quelle heure est-il
 - Les mots doivent exister dans le vocabulaire du modèle : une phrase qui contient un mot
   inconnu est ignorée et listée dans `voice.missingWords` (état) et dans l'écran de réglages. Un
   mot-clé inconnu du modèle met la voix en `error`.
-- Un changement de mot-clé, de grammaire, de seuil ou de modèle relance l'écoute (le modèle
-  n'est retéléchargé que si l'empreinte change).
+- Un changement de mot-clé, de grammaire, de seuil, de modèle ou de `voice_timers` relance
+  l'écoute (le modèle n'est retéléchargé que si l'empreinte change).
+- Avec `voice_timers` (défaut), des phrases de minuteur **intégrées** s'ajoutent à la grammaire,
+  sans compter dans la limite de 50 : départ (« minuteur », « minuteur de », « lance un
+  minuteur de », « mets un minuteur de » + une durée), pause, reprise, arrêt. Liste et durées :
+  [Utiliser les minuteurs](../how-to/utiliser-les-minuteurs.md#phrases-reconnues). Une phrase de
+  `voice_grammar` identique l'emporte sur la phrase intégrée.
 
 ### Export et import
 

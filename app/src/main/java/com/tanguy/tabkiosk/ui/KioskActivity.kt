@@ -59,6 +59,7 @@ class KioskActivity : Activity(), KioskUi {
     private lateinit var root: FrameLayout
     private lateinit var shortcutBar: ShortcutBar
     private lateinit var voiceDot: View
+    private lateinit var timerOverlay: TimerOverlay
     /** Asked once per activity: a refusal must not reopen the dialog at every onResume. */
     private var microphoneAsked = false
 
@@ -95,6 +96,7 @@ class KioskActivity : Activity(), KioskUi {
         // FEAT-031/034: picks up shortcuts and profiles edited in the settings.
         refreshShortcuts()
         showVoiceIndicator(Voice.micOpen, Voice.status == "active")
+        refreshTimers()
         requestMicrophoneIfNeeded()
     }
 
@@ -131,6 +133,7 @@ class KioskActivity : Activity(), KioskUi {
 
     override fun onDestroy() {
         if (UiHolder.ui === this) UiHolder.ui = null
+        if (::timerOverlay.isInitialized) timerOverlay.release()
         KioskLog.w("ui", "activité détruite")
         if (isFinishing) Watchdog.schedule(this)
         super.onDestroy()
@@ -281,6 +284,7 @@ class KioskActivity : Activity(), KioskUi {
         refreshShortcuts()
         addSettingsHotspot()
         addVoiceIndicator()
+        addTimerOverlay()
         setContentView(root)
     }
 
@@ -310,6 +314,28 @@ class KioskActivity : Activity(), KioskUi {
         params.topMargin = (10 * density).toInt()
         params.rightMargin = (10 * density).toInt()
         root.addView(voiceDot, params)
+    }
+
+    /** FEAT-037: timer cards in the top-right corner, below the voice dot. */
+    private fun addTimerOverlay() {
+        val density = resources.displayMetrics.density
+        timerOverlay = TimerOverlay(this) { action, id ->
+            val outcome = CommandRouter.execute(this, JSONObject().put("cmd", "timer").put("action", action).put("id", id))
+            if (outcome.status != 200) refreshTimers() // timer gone meanwhile: redraw
+        }
+        val params = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            android.view.Gravity.TOP or android.view.Gravity.END,
+        )
+        params.topMargin = (34 * density).toInt()
+        params.rightMargin = (12 * density).toInt()
+        root.addView(timerOverlay, params)
+        timerOverlay.refresh()
+    }
+
+    override fun refreshTimers() {
+        if (::timerOverlay.isInitialized) timerOverlay.refresh()
     }
 
     override fun showVoiceIndicator(micOpen: Boolean, active: Boolean) {

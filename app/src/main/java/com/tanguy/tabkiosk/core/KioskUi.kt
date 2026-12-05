@@ -48,6 +48,9 @@ interface KioskUi {
     /** FR-VOI-03: microphone indicator; [micOpen] false hides it, [active] after the wake word. */
     fun showVoiceIndicator(micOpen: Boolean, active: Boolean)
 
+    /** FEAT-037: redraws the timer overlay from [Timers]. */
+    fun refreshTimers()
+
     /** FEAT-006: re-enters lock task. Returns false if not device owner or `kiosk_lock` is off. */
     fun enterKiosk(): Boolean
 }

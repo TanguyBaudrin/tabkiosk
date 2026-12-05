@@ -72,6 +72,7 @@ class SettingsActivity : Activity() {
     private lateinit var etVoiceGrammar: EditText
     private lateinit var etVoiceConfidence: EditText
     private lateinit var swVoiceReply: Switch
+    private lateinit var swVoiceTimers: Switch
     private lateinit var etVoiceModelUrl: EditText
     private lateinit var etVoiceModelSha: EditText
     private lateinit var btnSave: Button
@@ -136,6 +137,7 @@ class SettingsActivity : Activity() {
         etVoiceGrammar = findViewById(R.id.etVoiceGrammar)
         etVoiceConfidence = findViewById(R.id.etVoiceConfidence)
         swVoiceReply = findViewById(R.id.swVoiceReply)
+        swVoiceTimers = findViewById(R.id.swVoiceTimers)
         etVoiceModelUrl = findViewById(R.id.etVoiceModelUrl)
         etVoiceModelSha = findViewById(R.id.etVoiceModelSha)
         btnSave = findViewById(R.id.btnSave)
@@ -191,6 +193,7 @@ class SettingsActivity : Activity() {
         etVoiceGrammar.setText(config.voiceGrammar)
         etVoiceConfidence.setText(config.voiceConfidence.toString())
         swVoiceReply.isChecked = config.voiceReply
+        swVoiceTimers.isChecked = config.voiceTimers
         etVoiceModelUrl.setText(config.voiceModelUrl)
         etVoiceModelSha.setText(config.voiceModelSha256)
         tvVoiceStatus.text = buildString {
@@ -386,6 +389,7 @@ class SettingsActivity : Activity() {
         config.voiceGrammar = grammar
         config.voiceConfidence = confidence!!
         config.voiceReply = swVoiceReply.isChecked
+        config.voiceTimers = swVoiceTimers.isChecked
         config.voiceModelUrl = modelUrl
         config.voiceModelSha256 = modelSha
         config.launchOnBoot = swBoot.isChecked

@@ -71,6 +71,8 @@ sont définis dans `mise.toml`.
 | `ui/KioskActivity.kt` | WebView, immersif, luminosité, JS bridge `TabKiosk`, screenshot, hotspot 5 taps |
 | `ui/SettingsActivity.kt` | réglages protégés par PIN |
 | `ui/ShortcutBar.kt`, `ui/FaviconCache.kt` | barre de 5 raccourcis à gauche ; favicons sur thread unique, cache `cacheDir/favicons` 7 j |
+| `core/TimerBook.kt`, `TimerGrammar.kt`, `Timers.kt` | minuteurs (FEAT-037) : transitions et phrases vocales pures testées JVM ; `Timers` = thread principal, alarme exacte, sonnerie, persistance `timers` |
+| `ui/TimerOverlay.kt` | cartes des minuteurs en haut à droite (décompte, pause, arrêt) |
 | `core/Voice.kt`, `VoiceGrammar.kt`, `VoiceModel.kt` | voix : thread `tabkiosk-voice` (Vosk, `AudioRecord`), décisions pures testées JVM, modèle téléchargé + SHA-256 + vocabulaire |
 | `assets/local/*.html` | pages embarquées : `status`, `screensaver`, `offline`, `alert` |
 | `assets/admin/index.html` | interface d'administration web servie par `/admin` (statique, token saisi dans la page, `textContent` seulement) |
@@ -153,6 +155,10 @@ v0.4.0 (à recetter) : voix locale, **Vosk seul** (pas de Porcupine), mot-clé �
 fermée (`voice_grammar`, `| {commande}` facultatif), modèle FR téléchargé à la demande (SHA-256
 obligatoire), commande `voice`, état `voice`, événement `voice`, `switch/voice` HA, point d'écoute.
 `RECORD_AUDIO` revenue avec elle.
+
+Minuteurs (FEAT-037, à recetter) : commande `timer`, ~320 phrases vocales intégrées
+(`voice_timers`, ajoutées après `voice_grammar`), overlay, état `timers`, événement `timer`.
+Ne jamais modifier la liste des minuteurs hors du thread principal.
 
 **Non implémenté :** réveil caméra/mouvement, tests instrumentés (seuls des tests JVM de
 validation existent). La permission `CAMERA` reste retirée : la réintroduire avec sa fonction.

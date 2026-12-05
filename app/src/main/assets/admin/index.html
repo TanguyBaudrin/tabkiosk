@@ -120,6 +120,17 @@
           </div>
         </div>
         <div class="card stack">
+          <h2>Minuteurs</h2>
+          <p id="timerInfo" class="muted"></p>
+          <div class="buttons">
+            <button data-cmd='{"cmd":"timer","action":"start","seconds":300}'>5 min</button>
+            <button data-cmd='{"cmd":"timer","action":"start","seconds":600}'>10 min</button>
+            <button data-cmd='{"cmd":"timer","action":"pause"}'>Pause</button>
+            <button data-cmd='{"cmd":"timer","action":"resume"}'>Reprendre</button>
+            <button data-cmd='{"cmd":"timer","action":"stop"}'>Arrêter</button>
+          </div>
+        </div>
+        <div class="card stack">
           <h2>Profil de navigation</h2>
           <div class="inline"><select id="profile"></select><button id="profileGo">Basculer</button></div>
           <p class="muted">Basculer redémarre l'application (~3 s).</p>
@@ -286,6 +297,13 @@
     return (d ? d + " j " : "") + h + " h " + m + " min";
   }
 
+  /** FEAT-037: seconds as `4:05` or `1:02:03`. */
+  function clock(s) {
+    s = Number(s) || 0;
+    const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = String(s % 60).padStart(2, "0");
+    return h ? h + ":" + String(m).padStart(2, "0") + ":" + sec : m + ":" + sec;
+  }
+
   function card(title, rows) {
     const c = document.createElement("div");
     c.className = "card";
@@ -326,6 +344,10 @@
     if (document.activeElement !== $("brightness")) { $("brightness").value = s.brightness; $("brightnessVal").textContent = s.brightness; }
     if (document.activeElement !== $("volume") && s.volume >= 0) { $("volume").value = s.volume; $("volumeVal").textContent = s.volume + " %"; }
     $("voiceInfo").textContent = v.enabled ? "Écoute activée — " + v.status : "Écoute désactivée";
+    const TIMER_STATES = { running: "en cours", paused: "en pause", ringing: "sonne" };
+    $("timerInfo").textContent = (s.timers || []).length
+      ? s.timers.map((t) => t.label + " : " + TIMER_STATES[t.state] + (t.state === "ringing" ? "" : ", reste " + clock(t.remaining))).join(" · ")
+      : "Aucun minuteur";
     $("otaInfo").textContent = s.update ? "Dernière étape : " + s.update : "";
     renderProfiles(s);
     renderShortcuts(s);
@@ -460,6 +482,7 @@
       ["voice_grammar", "Phrases reconnues", "Une par ligne ; « | » puis commande JSON facultative", true],
       ["voice_confidence", "Confiance minimale (%)", "0-100"],
       ["voice_reply", "Répondre à voix haute"],
+      ["voice_timers", "Minuteurs à la voix", "« Hey Jarvis, minuteur cinq minutes »"],
       ["voice_model_url", "URL du modèle Vosk"],
       ["voice_model_sha256", "SHA-256 du modèle"],
     ]],

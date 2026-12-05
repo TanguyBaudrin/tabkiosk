@@ -382,6 +382,12 @@
             style="@style/SwitchRow"
             android:text="Répondre à voix haute (« D'accord », « Je n'ai pas compris »)" />
 
+        <!-- FEAT-037 -->
+        <Switch
+            android:id="@+id/swVoiceTimers"
+            style="@style/SwitchRow"
+            android:text="@string/settings_voice_timers" />
+
         <TextView style="@style/Label" android:text="URL du modèle Vosk (zip)" />
         <EditText
             android:id="@+id/etVoiceModelUrl"
