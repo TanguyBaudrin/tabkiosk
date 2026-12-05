@@ -3,6 +3,19 @@
 Les versions à partir de la 0.3.4 sont rédigées par release-please d'après les messages de
 commit (Conventional Commits). Les entrées antérieures sont reconstituées depuis `specs/06-backlog.md`.
 
+## [0.4.1](https://github.com/TanguyBaudrin/tabkiosk/compare/v0.4.0...v0.4.1) (2026-12-05)
+
+
+### Fonctionnalités
+
+* interface d'administration web (/admin) ([d66fc24](https://github.com/TanguyBaudrin/tabkiosk/commit/d66fc24c378f2fa745f959ba846303ef2df4fbb8))
+
+
+### Corrections
+
+* garder le CPU et le Wi-Fi éveillés écran éteint (BUG-017) ([325db9c](https://github.com/TanguyBaudrin/tabkiosk/commit/325db9cd255f93a416a105d44fc6e2d0daa8222d))
+* garder le CPU et le Wi-Fi éveillés écran éteint (BUG-017) ([10fb1be](https://github.com/TanguyBaudrin/tabkiosk/commit/10fb1be5b13763ea4e990dd3110b755730e371c3))
+
 ## [0.4.0](https://github.com/TanguyBaudrin/tabkiosk/compare/v0.3.3...v0.4.0) (2026-12-05)
 
 
