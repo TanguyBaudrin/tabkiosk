@@ -32,6 +32,14 @@ android {
         targetSdk = 27
         versionCode = appVersionCode
         versionName = appVersion
+
+        // v0.4.0: Vosk native libraries for ARM only (the Tab A); x86 emulators run without voice.
+        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
+    }
+
+    packaging {
+        // Compressed native libraries: smaller APK (extracted at install, API 26-27).
+        jniLibs.useLegacyPackaging = true
     }
 
     signingConfigs {
@@ -88,6 +96,9 @@ android {
 dependencies {
     implementation("org.nanohttpd:nanohttpd:2.3.1")
     implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")
+    // v0.4.0: offline speech recognition (Apache 2.0). JNA (Apache 2.0 / LGPL) as an AAR.
+    implementation("com.alphacephei:vosk-android:0.3.75") { exclude(group = "net.java.dev.jna") }
+    implementation("net.java.dev.jna:jna:5.18.1@aar")
 
     // JVM unit tests only (TD-001), not packaged in the APK.
     testImplementation("junit:junit:4.13.2")

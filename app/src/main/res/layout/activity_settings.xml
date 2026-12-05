@@ -343,6 +343,58 @@
             style="@style/SwitchRow"
             android:text="Bloquer la désinstallation (device owner requis)" />
 
+        <!-- v0.4.0: local voice control (Vosk). -->
+        <TextView style="@style/Label" android:text="@string/settings_voice_title" />
+        <TextView style="@style/Hint" android:text="@string/settings_voice_hint" />
+        <Switch
+            android:id="@+id/swVoice"
+            style="@style/SwitchRow"
+            android:text="Écoute vocale" />
+        <TextView
+            android:id="@+id/tvVoiceStatus"
+            style="@style/Hint" />
+
+        <TextView style="@style/Label" android:text="Mot-clé" />
+        <EditText
+            android:id="@+id/etWakeWord"
+            style="@style/Field"
+            android:hint="hey jarvis"
+            android:inputType="text|textNoSuggestions" />
+
+        <TextView style="@style/Label" android:text="Phrases reconnues (une par ligne ; « | » puis commande JSON facultative)" />
+        <EditText
+            android:id="@+id/etVoiceGrammar"
+            style="@style/Field"
+            android:gravity="top"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:minLines="6"
+            android:textSize="13sp"
+            android:typeface="monospace" />
+
+        <TextView style="@style/Label" android:text="Confiance minimale (%, défaut 70)" />
+        <EditText
+            android:id="@+id/etVoiceConfidence"
+            style="@style/Field"
+            android:inputType="number" />
+
+        <Switch
+            android:id="@+id/swVoiceReply"
+            style="@style/SwitchRow"
+            android:text="Répondre à voix haute (« D'accord », « Je n'ai pas compris »)" />
+
+        <TextView style="@style/Label" android:text="URL du modèle Vosk (zip)" />
+        <EditText
+            android:id="@+id/etVoiceModelUrl"
+            style="@style/Field"
+            android:inputType="textUri" />
+
+        <TextView style="@style/Label" android:text="SHA-256 du zip du modèle" />
+        <EditText
+            android:id="@+id/etVoiceModelSha"
+            style="@style/Field"
+            android:inputType="text|textNoSuggestions"
+            android:textSize="12sp" />
+
         <TextView style="@style/Label" android:text="PIN des réglages" />
         <EditText
             android:id="@+id/etPin"

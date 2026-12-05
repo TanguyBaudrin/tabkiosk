@@ -101,7 +101,7 @@ Les identifiants sont stables : ne pas les renuméroter.
 | Audio | `speak`, `beep` | Fait (TTS fragile) |
 | Administration | `openSettings`, `restart` | Fait |
 | Injection | `js` | Fait (désactivé par défaut) |
-| Voix | à définir | Planifié |
+| Voix | `voice` | À recetter (v0.4.0) |
 
 ## Écran et énergie
 
@@ -204,16 +204,21 @@ Les identifiants ne sont pas réattribués.
 | FR-LOC-08 | `showPage` DEVRAIT accepter des paramètres (titre, message) | P2 | À recetter | `page=alert&title=…&msg=…` | `LocalPages.PARAMS`, `showPage` `title`/`msg`/`reason` |
 | FR-LOC-09 | Les pages DEVRAIENT être thémables ou traduisibles | P3 | Planifié | Thème clair/sombre, FR/EN | FEAT-024 |
 
-## Voix (phase 4, non implémentée)
+## Voix (v0.4.0, à recetter)
+
+Décision (2026-12-05) : **Vosk seul** (pas de Porcupine : clé et licence en ligne), mot-clé
+« hey jarvis » présent dans le vocabulaire du modèle français.
 
 | ID | Exigence | Prio | Statut | Critère d'acceptation | Implémentation |
 |---|---|---|---|---|---|
-| FR-VOI-01 | La détection du mot-clé DOIT être locale (Porcupine) | P2 | Planifié | Aucun audio sortant pour le réveil | FEAT-025 |
-| FR-VOI-02 | La reconnaissance DOIT être locale (Vosk FR) et à grammaire fermée | P2 | Planifié | Phrases hors grammaire rejetées | FEAT-026 |
-| FR-VOI-03 | Un indicateur DOIT signaler l'écoute active | P0* | Planifié | Voyant visible pendant l'écoute | FEAT-027 |
-| FR-VOI-04 | Le texte reconnu DOIT être publié sur `<base>/event` | P2 | Planifié | Événement `voice` horodaté | FEAT-028 |
-| FR-VOI-05 | Les commandes vocales DOIVENT passer par `CommandRouter` | P1 | Planifié | Mêmes règles que HTTP/MQTT | FEAT-029 |
-| FR-VOI-06 | La voix DOIT être désactivée par défaut | P0* | Planifié | Option off au premier lancement | FEAT-029 |
-| FR-VOI-07 | Aucun enregistrement audio NE DOIT être persisté | P0* | Planifié | Fichiers audio absents du sandbox | FEAT-026 |
+| FR-VOI-01 | La détection du mot-clé DOIT être locale | P2 | À recetter | Aucun audio sortant pour le réveil ; « Hey Jarvis » détecté | `Voice` (Vosk, grammaire « hey jarvis » + `[unk]`) |
+| FR-VOI-02 | La reconnaissance DOIT être locale (Vosk FR) et à grammaire fermée | P2 | À recetter | Phrases hors grammaire rejetées ; texte exact « mot-clé + phrase » exigé | `VoiceGrammar.decide` (tests JVM) |
+| FR-VOI-03 | Un indicateur DOIT signaler l'écoute active | P0* | À recetter | Point visible tant que le micro est ouvert, rouge pendant la fenêtre de commande | `KioskActivity.showVoiceIndicator` |
+| FR-VOI-04 | Le texte reconnu DOIT être publié sur `<base>/event` | P2 | À recetter | Événement `voice` horodaté (`wake`, `command`, `rejected`) | `Voice.onCommand`, `KioskService.event` |
+| FR-VOI-05 | Les commandes vocales DOIVENT passer par `CommandRouter` | P1 | À recetter | Mêmes règles que HTTP/MQTT | `CommandRouter.execute` |
+| FR-VOI-06 | La voix DOIT être désactivée par défaut | P0* | À recetter | Option off au premier lancement ; `voice false` ferme le micro aussitôt | `voice_enabled`, commande `voice` |
+| FR-VOI-07 | Aucun enregistrement audio NE DOIT être persisté | P0* | À recetter | Fichiers audio absents du sandbox | blocs de 100 ms en mémoire (`Voice.listen`) |
+| FR-VOI-08 | Le modèle DOIT être téléchargé à la demande et vérifié par SHA-256 | P1 | À recetter | Empreinte fausse ⇒ `error`, rien installé ; APK sans modèle | `VoiceModel` |
+| FR-VOI-09 | Un mot-clé entendu avec une confiance sous le seuil NE DOIT produire aucune réaction | P1 | À recetter | « Hier soir, Jarvis et moi… » ⇒ ni événement ni réponse | `VoiceGrammar.decide` (tests JVM) |
 
 \* P0 dès que la fonctionnalité voix est activée ; sans objet tant que la voix n'existe pas.

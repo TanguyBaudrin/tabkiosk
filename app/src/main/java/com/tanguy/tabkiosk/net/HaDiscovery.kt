@@ -81,6 +81,17 @@ class HaDiscovery(
             .put("command_template", """{"cmd":"showUrl","url":{{ value | tojson }}}""")),
         Triple("button", "reload", command("reload", "Recharger", "mdi:refresh", """{"cmd":"reload"}""")),
         Triple("button", "home", command("home", "Accueil", "mdi:home", """{"cmd":"home"}""")),
+        // v0.4.0: microphone on/off (privacy) and last phrase understood.
+        Triple("switch", "voice", entity("voice", "Écoute vocale")
+            .put("icon", "mdi:microphone")
+            .put("value_template", "{{ 'ON' if value_json.voice is defined and value_json.voice.enabled else 'OFF' }}")
+            .put("state_on", "ON").put("state_off", "OFF")
+            .put("command_topic", "$base/cmd")
+            .put("payload_on", """{"cmd":"voice","enabled":true}""")
+            .put("payload_off", """{"cmd":"voice","enabled":false}""")),
+        Triple("sensor", "voice_text", entity("voice_text", "Dernière phrase")
+            .put("icon", "mdi:account-voice")
+            .put("value_template", "{{ value_json.voice.lastText if value_json.voice is defined else '' }}")),
         Triple("sensor", "app_uptime", entity("app_uptime", "Uptime app")
             .put("device_class", "duration").put("unit_of_measurement", "s")
             .put("entity_category", "diagnostic")

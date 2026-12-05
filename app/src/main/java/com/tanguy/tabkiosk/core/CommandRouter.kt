@@ -185,6 +185,21 @@ object CommandRouter {
                 Updater.start(context, url, json.optString("sha256").ifBlank { null })
                 ok().put("status", "downloading")
             }
+            "voice" -> {
+                // FEAT-029: on/off from HA or HTTP; off closes the microphone at once.
+                if (!json.has("enabled")) throw InvalidCommand("missing enabled")
+                val raw = json.get("enabled")
+                val enabled = raw as? Boolean
+                    ?: when (raw.toString().lowercase()) {
+                        "true", "1", "on" -> true
+                        "false", "0", "off" -> false
+                        else -> throw InvalidCommand("enabled must be a boolean")
+                    }
+                config.voiceEnabled = enabled
+                Voice.sync(context)
+                KioskService.publishNow()
+                ok().put("voice", Voice.snapshot(context))
+            }
             "openSettings" -> { UiHolder.ui?.openSettings(); ok() }
             "exitKiosk" -> {
                 val pin = json.optString("pin")

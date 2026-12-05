@@ -43,8 +43,13 @@ Accès : 5 taps dans le coin supérieur gauche → PIN (défaut `1234`). Le PIN 
 | Bloquer la désinstallation | `block_uninstall` | bool | `false` | Device owner requis ; réversible |
 | PIN des réglages | `pin` | string | `1234` | Modifiable dans l'écran de réglages ; PIN vide ⇒ refusé, retombe sur `1234` |
 | (interne) | `ha_published` | bool | `false` | Entités HA publiées ; non exporté |
-| Voix (prévu) | `voice_enabled` | bool | `false` | **Non utilisé** (prévu v0.4.0) |
-| Mot-clé (prévu) | `wake_word` | string | `ok tablette` | **Non utilisé** (prévu v0.4.0) |
+| Écoute vocale | `voice_enabled` | bool | `false` | Micro ouvert en permanence quand actif (indicateur en haut à droite) ; commande `voice` |
+| Mot-clé | `wake_word` | string | `hey jarvis` | 1 à 4 mots, lettres, `'` et `-` ; mis en minuscules. L'ancien défaut inutilisé `ok tablette` est remplacé au démarrage |
+| Phrases reconnues | `voice_grammar` | string (multiligne) | 15 phrases | Une phrase par ligne, `\| {commande JSON}` facultatif ; `#` = commentaire ; 50 phrases, 64 caractères max ; voir [Voix](#voix) |
+| Confiance minimale | `voice_confidence` | int 0-100 | `70` | Confiance Vosk minimale de chaque mot, en % |
+| Répondre à voix haute | `voice_reply` | bool | `false` | « D'accord », « Je n'ai pas pu le faire », « Je n'ai pas compris » |
+| URL du modèle Vosk | `voice_model_url` | string | modèle `vosk-model-small-fr-0.22` sur alphacephei.com | `http(s)` ; zip téléchargé une fois |
+| SHA-256 du modèle | `voice_model_sha256` | string 64 hex | `cabf6180…12ad` | **Obligatoire** : un zip d'empreinte différente est refusé |
 
 ### Enregistrement
 
@@ -112,6 +117,36 @@ scripts, iframes) ne sont pas filtrées. Pages embarquées et `about:` toujours 
 - **Inactivité** : hors plage, écran éteint après `idle_sleep_min` minutes sans contact ni
   commande `screenOn`, une fois par période d'inactivité.
 - L'extinction utilise `screenOff` : sans administrateur d'appareil, seule la luminosité baisse.
+
+### Voix
+
+Grammaire par défaut (`voice_grammar`) :
+
+```text
+recharge la page | {"cmd":"reload"}
+page d'accueil | {"cmd":"home"}
+éteins l'écran | {"cmd":"screenOff"}
+coupe le son | {"cmd":"mute"}
+remets le son | {"cmd":"unmute"}
+allume la lumière
+éteins la lumière
+allume le salon
+éteins le salon
+ouvre les volets
+ferme les volets
+bonne nuit
+je pars
+je suis rentré
+quelle heure est-il
+```
+
+- Une phrase sans commande est seulement publiée (événement `voice`) : c'est Home Assistant qui
+  agit.
+- Les mots doivent exister dans le vocabulaire du modèle : une phrase qui contient un mot
+  inconnu est ignorée et listée dans `voice.missingWords` (état) et dans l'écran de réglages. Un
+  mot-clé inconnu du modèle met la voix en `error`.
+- Un changement de mot-clé, de grammaire, de seuil ou de modèle relance l'écoute (le modèle
+  n'est retéléchargé que si l'empreinte change).
 
 ### Export et import
 

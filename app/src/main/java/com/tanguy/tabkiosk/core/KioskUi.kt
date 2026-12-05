@@ -7,8 +7,6 @@ object KioskRuntime {
     @Volatile var currentUrl: String? = null
     @Volatile var brightness: Int = -1
     @Volatile var lastError: String? = null
-    @Volatile var listening: Boolean = false
-    @Volatile var lastVoiceText: String = ""
 
     /**
      * FEAT-006: lock task left on purpose with the PIN. Not persisted: a reboot or a
@@ -46,6 +44,9 @@ interface KioskUi {
 
     /** FEAT-006: leaves lock task. Returns false if the app is not in lock task. */
     fun exitKiosk(): Boolean
+
+    /** FR-VOI-03: microphone indicator; [micOpen] false hides it, [active] after the wake word. */
+    fun showVoiceIndicator(micOpen: Boolean, active: Boolean)
 
     /** FEAT-006: re-enters lock task. Returns false if not device owner or `kiosk_lock` is off. */
     fun enterKiosk(): Boolean

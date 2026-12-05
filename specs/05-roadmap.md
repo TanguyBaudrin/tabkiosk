@@ -166,22 +166,33 @@ dernière GitHub Release, entité MQTT `update` déclarée dans HA, automatisati
 2. **Installer** ⇒ OTA réussie, device owner conservé, entité revenue à `off`.
 3. 24 h sans action ⇒ version installée inchangée.
 
-## v0.4.0 — Voix locale
+## v0.4.0 — Voix locale (code livré, recette en attente)
 
-**Objectif :** « ok tablette » + commandes fermées, **100 % hors-ligne**.
+**État (2026-12-05) :** implémenté, documenté, build release OK (APK ~7,5 Mo), tests JVM verts
+(34). Reconnaissance vérifiée sur PC avec le vrai modèle français et de la parole de synthèse
+(mot-clé seul puis phrase, phrase d'une traite, phrase hors grammaire, phrase sans mot-clé,
+« Jarvis » dans une phrase ordinaire). Statut `À recetter` sur la Tab A.
+
+**Objectif :** « hey jarvis » + commandes fermées, **100 % hors-ligne** (seul le modèle est
+téléchargé, une fois).
+
+**Décisions (2026-12-05) :** Vosk seul (Porcupine écarté : clé et vérification de licence en
+ligne) ; mot-clé « hey jarvis » (au lieu de « ok tablette ») ; modèle téléchargé à la demande et
+vérifié par SHA-256, hors APK. openWakeWord reste l'option si le CPU ou les faux déclenchements
+posent problème.
 
 **Périmètre :**
 
-- `FEAT-025` détection du mot-clé Porcupine.
+- `FEAT-025` mot-clé local (Vosk, grammaire réduite).
 - `FEAT-026` reconnaissance Vosk FR à grammaire fermée.
 - `FEAT-027` indicateur d'écoute visible.
 - `FEAT-028` publication des transcriptions sur `<base>/event`.
-- `FEAT-029` réglages voix (off par défaut, seuil, grammaire).
+- `FEAT-029` réglages voix (off par défaut, seuil, grammaire, modèle), commande `voice`, entités HA.
 - `FEAT-030` réponses TTS optionnelles.
 
 **Critères de sortie :**
 
-1. Aucun paquet audio ne quitte l'appareil (vérification réseau).
+1. Aucun paquet audio ne quitte l'appareil (vérification réseau : seul le zip du modèle).
 2. Mot-clé détecté en ≤ 1 s, faux positifs acceptables en environnement calme.
 3. 30 phrases de grammaire reconnues avec un taux utile en champ proche.
 4. Voyant d'écoute visible et désactivation immédiate.

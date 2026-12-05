@@ -42,16 +42,32 @@ comme le fait WallPanel.
 
 ## Voix
 
-Non implémentée en v0.3.0. Le plan (phase 4) :
+Depuis la v0.4.0 : mot-clé « hey jarvis » et grammaire fermée, **Vosk seul**, hors ligne.
 
-1. Mot-clé hors-ligne **Porcupine** (« ok tablette »).
-2. Reconnaissance **Vosk FR** limitée à une grammaire de ~30 phrases.
-3. Publication du texte reconnu sur `<base>/event` pour que la domotique agisse.
-4. Variante ultérieure : envoi de l'audio à un STT Home Assistant.
+- **Un seul moteur pour le mot-clé et les phrases.** Vosk décode en continu avec une grammaire
+  réduite (« hey jarvis », « hey jarvis + phrase », `[unk]`). C'est plus simple qu'un détecteur
+  dédié (Porcupine, openWakeWord) mais plus coûteux en CPU et moins robuste au bruit. À mesurer
+  sur la Tab A ; un détecteur dédié pourra s'ajouter devant Vosk si besoin.
+- **Grammaire non stricte.** Vosk peut renvoyer un mélange de mots de la grammaire
+  (« je hey ferme les volets »). L'app n'accepte que le texte exact « mot-clé » ou
+  « mot-clé + phrase » ; tout le reste est ignoré.
+- **Confiance par mot.** Un mot-clé entendu avec une confiance sous le seuil est ignoré sans
+  réponse (une phrase ordinaire qui contient « Jarvis » ne doit rien déclencher). Seuil par
+  défaut 70 %, à ajuster en recette.
+- **Délai.** Vosk rend le résultat après un court silence (détection de fin de phrase en mode
+  « court ») : le point rouge apparaît après « Hey Jarvis », pas pendant.
+- **Vocabulaire fixe.** Les mots doivent exister dans le modèle ; pas de chiffres ni de noms
+  propres absents du vocabulaire.
+- **Micro de champ proche, pas d'annulation d'écho** : la musique ou la TTS de la tablette
+  gênent la reconnaissance ; pas d'indicateur micro système sur Android 8.1, d'où le point de
+  l'app.
+- **Mémoire et taille.** Modèle ~66 Mo sur disque et plusieurs dizaines de Mo en mémoire quand la
+  voix est active ; APK de ~7,5 Mo (bibliothèques natives ARM 32 et 64 bits) au lieu de ~0,8 Mo.
+  Pas de voix sur émulateur x86.
+- **Téléchargement du modèle.** Seul accès réseau de la voix : le zip, vérifié par SHA-256. Les
+  modèles et Vosk sont sous licence Apache 2.0.
 
-Contraintes : micro de champ proche, pas d'annulation d'écho, pas d'indicateur micro système
-sur Android 8.1 (un voyant applicatif est prévu).
-
+## Raccourcis
 ## Raccourcis
 
 - 5 boutons maximum, largeur de barre fixe (72 dp) prise sur la page affichée.

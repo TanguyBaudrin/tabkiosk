@@ -17,6 +17,7 @@ et un routeur de commandes unique. Cette page décrit les composants et les flux
                                         │
                                         ├─ ScreenControl (wake lock / dpm.lockNow)
                                         ├─ Speaker (TTS, bip)
+   micro ──► Voice (thread voix, Vosk) ─────────┤  phrase reconnue ⇒ commande + événement `voice`
                                         └─ ConfigStore / State / Sys
 
    KioskService (foreground) ── héberge HttpApiServer + MqttManager, heartbeat 30 s
@@ -28,7 +29,7 @@ et un routeur de commandes unique. Cette page décrit les composants et les flux
 | Paquet | Rôle | Classes |
 |---|---|---|
 | `com.tanguy.tabkiosk` | point d'entrée | `KioskApp` (appelle `ProfileManager.applyPending` en premier) |
-| `core` | logique indépendante de l'UI | `ConfigStore`, `KioskRuntime`, `KioskUi`, `UiHolder`, `CommandRouter`, `State`, `Shortcuts`, `Profiles`, `ProfileManager`, `ScreenControl`, `Speaker`, `Sys`, `AppContext` |
+| `core` | logique indépendante de l'UI | `ConfigStore`, `KioskRuntime`, `KioskUi`, `UiHolder`, `CommandRouter`, `State`, `Shortcuts`, `Profiles`, `ProfileManager`, `ScreenControl`, `Speaker`, `Sys`, `AppContext`, `Voice`, `VoiceGrammar`, `VoiceModel` |
 | `net` | transports | `HttpApiServer`, `MqttManager` |
 | `service` | cycle de vie long | `KioskService` |
 | `admin` | device admin / owner | `KioskDeviceAdmin` |
@@ -137,6 +138,22 @@ Objectif : des cookies et sessions séparés par personne, tout le reste commun.
   système la relance même si l'alarme échouait.
 - Validation commune réglages / `setProfile` (`Profiles.validateName`, `isValidPin`) ; PIN haché
   SHA-256 salé (`Profiles.hashPin`), jamais journalisé ni renvoyé.
+
+## Voix (v0.4.0)
+
+- `Voice.sync` (thread principal) est appelé au démarrage du service, à chaque `start()`
+  (enregistrement des réglages, import), au heartbeat et par la commande `voice`. Il compare une
+  empreinte (mot-clé, grammaire, seuil, modèle) et ne relance l'écoute que si elle a changé ;
+  une erreur est retentée au plus toutes les 5 minutes.
+- Un thread `tabkiosk-voice` unique : téléchargement et décompression du modèle (`VoiceModel`)
+  si besoin, chargement de `Model`, deux `Recognizer` à grammaire (mot-clé, puis commande
+  pendant 6 s), boucle `AudioRecord` 16 kHz par blocs de 100 ms. Un nouveau thread attend la fin
+  du précédent : jamais deux lecteurs du micro ni deux écritures du modèle.
+- Les décisions (`VoiceGrammar.decide`) sont pures et testées sur la JVM. Les résultats repassent
+  sur le thread principal : `CommandRouter.execute` pour une phrase avec commande, événement MQTT
+  `voice`, `KioskUi.showVoiceIndicator` pour le point d'écoute.
+- Le vocabulaire du modèle est extrait une fois à l'installation (`vocab.txt`, table de symboles
+  de `graph/Gr.fst`) pour signaler les mots de la grammaire que le modèle ne connaît pas.
 
 ## Règles de threading
 

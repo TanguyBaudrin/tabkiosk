@@ -14,6 +14,8 @@ class ConfigStore(context: Context) {
         .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun ensureDefaults() {
+        // v0.4.0: the unused pre-0.4 default wake word gives way to « hey jarvis ».
+        if (prefs.getString(KEY_WAKE_WORD, null) == "ok tablette") prefs.edit().remove(KEY_WAKE_WORD).apply()
         if (RETIRED_KEYS.any { prefs.contains(it) }) {
             val editor = prefs.edit()
             RETIRED_KEYS.forEach { editor.remove(it) }
@@ -288,6 +290,11 @@ class ConfigStore(context: Context) {
                     it.length <= Profiles.MAX_NAME && !it.equals(Profiles.DEFAULT_NAME, ignoreCase = true)
                 }
                 in PROFILE_PIN_KEYS -> Profiles.isValidPinHash((value as String).trim())
+                KEY_WAKE_WORD -> VoiceGrammar.validateWake(value as String) == null
+                KEY_VOICE_GRAMMAR -> VoiceGrammar.parse(value as String).errors.isEmpty()
+                KEY_VOICE_CONFIDENCE -> (value as Int) in 0..100
+                KEY_VOICE_MODEL_URL -> (value as String).isBlank() || VoiceModel.isValidUrl(value)
+                KEY_VOICE_MODEL_SHA -> (value as String).isBlank() || VoiceModel.isValidSha256(value)
                 else -> true
             }
             if (!valid) throw IllegalArgumentException("$key: invalid value")
@@ -309,9 +316,35 @@ class ConfigStore(context: Context) {
         get() = prefs.getBoolean(KEY_VOICE_ENABLED, false)
         set(value) = prefs.edit().putBoolean(KEY_VOICE_ENABLED, value).apply()
 
+    /** v0.4.0: normalised (lower case, single spaces). */
     var wakeWord: String
-        get() = prefs.getString(KEY_WAKE_WORD, "ok tablette") ?: "ok tablette"
-        set(value) = prefs.edit().putString(KEY_WAKE_WORD, value.trim()).apply()
+        get() = VoiceGrammar.normalize(prefs.getString(KEY_WAKE_WORD, null) ?: VoiceGrammar.DEFAULT_WAKE)
+            .ifEmpty { VoiceGrammar.DEFAULT_WAKE }
+        set(value) = prefs.edit().putString(KEY_WAKE_WORD, VoiceGrammar.normalize(value)).apply()
+
+    /** FEAT-029: closed grammar, see [VoiceGrammar]. */
+    var voiceGrammar: String
+        get() = prefs.getString(KEY_VOICE_GRAMMAR, null) ?: VoiceGrammar.DEFAULT_GRAMMAR
+        set(value) = prefs.edit().putString(KEY_VOICE_GRAMMAR, value.trim()).apply()
+
+    /** FEAT-029: lowest word confidence accepted, in %. */
+    var voiceConfidence: Int
+        get() = prefs.getInt(KEY_VOICE_CONFIDENCE, DEFAULT_VOICE_CONFIDENCE).coerceIn(0, 100)
+        set(value) = prefs.edit().putInt(KEY_VOICE_CONFIDENCE, value.coerceIn(0, 100)).apply()
+
+    /** FEAT-030: spoken answer after a phrase. */
+    var voiceReply: Boolean
+        get() = prefs.getBoolean(KEY_VOICE_REPLY, false)
+        set(value) = prefs.edit().putBoolean(KEY_VOICE_REPLY, value).apply()
+
+    var voiceModelUrl: String
+        get() = (prefs.getString(KEY_VOICE_MODEL_URL, null) ?: VoiceModel.DEFAULT_URL).ifBlank { VoiceModel.DEFAULT_URL }
+        set(value) = prefs.edit().putString(KEY_VOICE_MODEL_URL, value.trim()).apply()
+
+    var voiceModelSha256: String
+        get() = (prefs.getString(KEY_VOICE_MODEL_SHA, null) ?: VoiceModel.DEFAULT_SHA256).trim().lowercase()
+            .ifBlank { VoiceModel.DEFAULT_SHA256 }
+        set(value) = prefs.edit().putString(KEY_VOICE_MODEL_SHA, value.trim().lowercase()).apply()
 
     companion object {
         private const val PREFS = "kiosk"
@@ -346,6 +379,12 @@ class ConfigStore(context: Context) {
         private const val KEY_HTTP_RATE_LIMIT = "http_rate_limit"
         private const val KEY_HA_PUBLISHED = "ha_published"
         private const val KEY_ACTIVE_PROFILE = "active_profile"
+        private const val KEY_VOICE_GRAMMAR = "voice_grammar"
+        private const val KEY_VOICE_CONFIDENCE = "voice_confidence"
+        private const val KEY_VOICE_REPLY = "voice_reply"
+        private const val KEY_VOICE_MODEL_URL = "voice_model_url"
+        private const val KEY_VOICE_MODEL_SHA = "voice_model_sha256"
+        const val DEFAULT_VOICE_CONFIDENCE = 70
 
         const val EXPORT_SCHEMA = 1
         const val DEFAULT_HA_PREFIX = "homeassistant"
@@ -368,6 +407,9 @@ class ConfigStore(context: Context) {
             KEY_HA_PREFIX to String::class, KEY_MQTT_CA to String::class,
             KEY_MQTT_CLIENT_CERT to String::class, KEY_MQTT_CLIENT_KEY to String::class,
             KEY_HTTP_RATE_LIMIT to Int::class,
+            KEY_VOICE_GRAMMAR to String::class, KEY_VOICE_CONFIDENCE to Int::class,
+            KEY_VOICE_REPLY to Boolean::class, KEY_VOICE_MODEL_URL to String::class,
+            KEY_VOICE_MODEL_SHA to String::class,
         ) + (1..Shortcuts.COUNT).flatMap {
             listOf(shortcutUrlKey(it) to String::class, shortcutLabelKey(it) to String::class)
         } + (1..Profiles.COUNT).flatMap {

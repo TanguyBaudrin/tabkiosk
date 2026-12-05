@@ -36,6 +36,7 @@ et une page ne mélange pas plusieurs besoins.
 - [Configurer les raccourcis de la barre de gauche](how-to/configurer-les-raccourcis.md)
 - [Utiliser des profils de navigation](how-to/utiliser-des-profils.md)
 - [Utiliser les pages locales](how-to/utiliser-les-pages-locales.md)
+- [Utiliser la voix](how-to/utiliser-la-voix.md)
 - [Mettre à jour l'application](how-to/mettre-a-jour-lapplication.md)
 - [Mettre à jour depuis Home Assistant](how-to/mettre-a-jour-depuis-home-assistant.md)
 - [Publier une version (GitHub Actions)](how-to/publier-une-version.md)

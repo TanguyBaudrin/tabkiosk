@@ -6,7 +6,8 @@ open source à Fully Kiosk.
 
 > État : **v0.3.0** (exploitation) : mise à jour à distance, Home Assistant, veille programmée.
 > v0.2.0 recettée ; recette v0.3.0 sur la Tab A en attente : voir [specs/06-backlog.md](specs/06-backlog.md).
-> La voix (mot-clé + commandes) est prévue en phase 4 et n'est pas encore implémentée.
+> Voix locale (v0.4.0, à recetter) : « Hey Jarvis » + phrases d'une grammaire fermée, reconnues
+> hors ligne par Vosk — voir [Utiliser la voix](docs/how-to/utiliser-la-voix.md).
 
 ## Ce que fait l'application
 
@@ -21,6 +22,9 @@ open source à Fully Kiosk.
 - **Mode kiosque dur** via *device owner* : lock task, HOME forcé sur l'app, barre d'état et
   keyguard désactivés, relance au boot.
 - **Pages locales** : statut, veille, hors ligne, alerte.
+- **Voix hors ligne** (désactivée par défaut) : « Hey Jarvis » puis une phrase d'une grammaire
+  fermée, reconnue sur la tablette par Vosk ; commande locale et/ou événement MQTT pour Home
+  Assistant, point d'écoute visible à l'écran.
 - **Réglages protégés par PIN**, accessibles en tapant 5 fois dans le coin supérieur gauche ;
   sortie temporaire du kiosque par le même PIN.
 - **Journaux consultables à distance** (`GET /api/logs`, 200 dernières lignes).

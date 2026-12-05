@@ -46,6 +46,7 @@ import com.tanguy.tabkiosk.core.SleepSchedule
 import com.tanguy.tabkiosk.core.State
 import com.tanguy.tabkiosk.core.Sys
 import com.tanguy.tabkiosk.core.UiHolder
+import com.tanguy.tabkiosk.core.Voice
 import com.tanguy.tabkiosk.service.KioskService
 import org.json.JSONObject
 import java.util.concurrent.CountDownLatch
@@ -57,6 +58,9 @@ class KioskActivity : Activity(), KioskUi {
     private lateinit var webView: WebView
     private lateinit var root: FrameLayout
     private lateinit var shortcutBar: ShortcutBar
+    private lateinit var voiceDot: View
+    /** Asked once per activity: a refusal must not reopen the dialog at every onResume. */
+    private var microphoneAsked = false
 
     private val handler = Handler(Looper.getMainLooper())
     private val tapTimes = ArrayList<Long>()
@@ -90,6 +94,21 @@ class KioskActivity : Activity(), KioskUi {
         applyRuntimePrefs()
         // FEAT-031/034: picks up shortcuts and profiles edited in the settings.
         refreshShortcuts()
+        showVoiceIndicator(Voice.micOpen, Voice.status == "active")
+        requestMicrophoneIfNeeded()
+    }
+
+    /** v0.4.0: without device owner, the microphone is granted through the system dialog. */
+    private fun requestMicrophoneIfNeeded() {
+        if (microphoneAsked || !config.voiceEnabled || Voice.hasPermission(this)) return
+        if (KioskDeviceAdmin.isDeviceOwner(this)) return
+        microphoneAsked = true
+        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQUEST_MICROPHONE)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_MICROPHONE) Voice.sync(this)
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -261,6 +280,7 @@ class KioskActivity : Activity(), KioskUi {
         )
         refreshShortcuts()
         addSettingsHotspot()
+        addVoiceIndicator()
         setContentView(root)
     }
 
@@ -273,6 +293,33 @@ class KioskActivity : Activity(), KioskUi {
         params.topMargin = 0
         root.addView(hotspot, params)
         hotspot.setOnClickListener { onHotspotTap() }
+    }
+
+    /** FR-VOI-03: dot in the top-right corner, visible whenever the microphone is open. */
+    private fun addVoiceIndicator() {
+        val density = resources.displayMetrics.density
+        val size = (14 * density).toInt()
+        voiceDot = View(this)
+        voiceDot.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setStroke((1 * density).toInt(), 0x80000000.toInt())
+        }
+        voiceDot.visibility = View.GONE
+        voiceDot.contentDescription = getString(R.string.voice_indicator)
+        val params = FrameLayout.LayoutParams(size, size, android.view.Gravity.TOP or android.view.Gravity.END)
+        params.topMargin = (10 * density).toInt()
+        params.rightMargin = (10 * density).toInt()
+        root.addView(voiceDot, params)
+    }
+
+    override fun showVoiceIndicator(micOpen: Boolean, active: Boolean) {
+        if (!::voiceDot.isInitialized) return
+        voiceDot.visibility = if (micOpen) View.VISIBLE else View.GONE
+        (voiceDot.background as? android.graphics.drawable.GradientDrawable)
+            ?.setColor(if (active) 0xFFEF4444.toInt() else 0x99FFFFFF.toInt())
+        voiceDot.scaleX = if (active) 1.5f else 1f
+        voiceDot.scaleY = voiceDot.scaleX
+        voiceDot.bringToFront()
     }
 
     private fun onHotspotTap() {
@@ -598,5 +645,6 @@ class KioskActivity : Activity(), KioskUi {
         const val EXTRA_WAKE = "com.tanguy.tabkiosk.extra.WAKE"
         private const val MAX_PIN_FAILURES = 5
         private const val PIN_LOCKOUT_MS = 30_000L
+        private const val REQUEST_MICROPHONE = 42
     }
 }

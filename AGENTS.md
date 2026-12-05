@@ -20,8 +20,8 @@ Propriétaire : Tanguy. Usage : domotique, écran mural. Pas de publication Play
 | UI | Views XML + `WebView` système. **Pas d'AndroidX, pas de Compose** |
 | Outillage | tout passe par **mise** (`mise exec -- …`, `mise run …`) depuis la racine du dépôt |
 | JVM | JDK 21 (Temurin) via mise ; `jvmTarget = "17"` pour Kotlin |
-| Versions | AGP 8.7.3, Kotlin 2.0.21, Gradle 8.10.2, NanoHTTPD 2.3.1, Paho 1.2.5 |
-| Taille | APK release ~810 Ko — ne pas ajouter de dépendance lourde (Netty, AndroidX, Compose) |
+| Versions | AGP 8.7.3, Kotlin 2.0.21, Gradle 8.10.2, NanoHTTPD 2.3.1, Paho 1.2.5, vosk-android 0.3.75 + JNA 5.18.1 (`abiFilters` ARM) |
+| Taille | APK release ~7,5 Mo depuis la v0.4.0 (bibliothèques natives Vosk ARM, ~810 Ko avant) — ne pas ajouter d'autre dépendance lourde (Netty, AndroidX, Compose) ; le modèle vocal reste hors APK |
 | Orientation | `sensorLandscape`, activité kiosque unique |
 
 ## Environnement et commandes
@@ -71,6 +71,7 @@ sont définis dans `mise.toml`.
 | `ui/KioskActivity.kt` | WebView, immersif, luminosité, JS bridge `TabKiosk`, screenshot, hotspot 5 taps |
 | `ui/SettingsActivity.kt` | réglages protégés par PIN |
 | `ui/ShortcutBar.kt`, `ui/FaviconCache.kt` | barre de 5 raccourcis à gauche ; favicons sur thread unique, cache `cacheDir/favicons` 7 j |
+| `core/Voice.kt`, `VoiceGrammar.kt`, `VoiceModel.kt` | voix : thread `tabkiosk-voice` (Vosk, `AudioRecord`), décisions pures testées JVM, modèle téléchargé + SHA-256 + vocabulaire |
 | `assets/local/*.html` | pages embarquées : `status`, `screensaver`, `offline`, `alert` |
 
 Flux : `HTTP` (thread NanoHTTPD) et `MQTT` (thread Paho) → **thread principal** →
@@ -119,12 +120,16 @@ Flux : `HTTP` (thread NanoHTTPD) et `MQTT` (thread Paho) → **thread principal*
 - Toute URL affichée passe par `CommandRouter.isAllowed` (→ `UrlPolicy`, liste blanche comprise).
 - L'OTA n'installe qu'un APK signé par la même clé : ne jamais assouplir ce contrôle.
 - `/api/config?secrets=1` expose les secrets : ne pas ajouter d'équivalent MQTT.
+- **Voix** : ne jamais écrire ni envoyer d'audio ; ne jamais ouvrir le micro sans `voice_enabled`
+  ni sans l'indicateur ; ne pas installer de modèle sans SHA-256 ; une phrase n'agit que par
+  `CommandRouter`. Les décisions restent dans `VoiceGrammar` (pur, testé JVM). Pas de voix sur
+  émulateur x86 (bibliothèques ARM seulement).
 - Ne pas utiliser `targetLockTaskFeatures` sur API 27 (guardé par `SDK_INT >= 28`).
 - Ne pas activer le debug WebView en release (déjà gardé par `BuildConfig.DEBUG`).
 - Ne pas remplacer `file:///android_asset/` par un serveur HTTP local pour les pages embarquées :
   la page de statut doit s'afficher même si le service n'est pas prêt.
 
-## État actuel (v0.3.3, recette sur appareil en attente)
+## État actuel (v0.4.0 codée, recette sur appareil en attente)
 
 **Implémenté :** WebView kiosque, réglages PIN, HTTP + MQTT, device owner, boot/watchdog, écran,
 luminosité, playlist (retirée en v0.3.1), pages locales, JS bridge, screenshot, TTS/bip. v0.2.0 : API fail-closed,
@@ -142,9 +147,13 @@ v0.3.2 : profils de navigation (`Profiles`, `ProfileManager`), bouton de profil 
 commandes `profile`/`setProfile`/`deleteProfile`, état `profile`/`profiles`, `select` HA.
 v0.3.3 : build de recette OTA ; `CAMERA`/`RECORD_AUDIO` retirées du manifeste (TD-008).
 
-**Non implémenté :** voix (Porcupine + Vosk FR — phase 4), réveil caméra/mouvement, tests
-instrumentés (seuls des tests JVM de validation existent). Les permissions `CAMERA` et `RECORD_AUDIO` ont été
-retirées en v0.3.3 : les réintroduire avec la fonction qui les utilise.
+v0.4.0 (à recetter) : voix locale, **Vosk seul** (pas de Porcupine), mot-clé « hey jarvis », grammaire
+fermée (`voice_grammar`, `| {commande}` facultatif), modèle FR téléchargé à la demande (SHA-256
+obligatoire), commande `voice`, état `voice`, événement `voice`, `switch/voice` HA, point d'écoute.
+`RECORD_AUDIO` revenue avec elle.
+
+**Non implémenté :** réveil caméra/mouvement, tests instrumentés (seuls des tests JVM de
+validation existent). La permission `CAMERA` reste retirée : la réintroduire avec sa fonction.
 **Abandonné :** FEAT-035 (manifeste dans l'app) : la mise à jour depuis Home Assistant passe par
 un package HA (`docs/how-to/mettre-a-jour-depuis-home-assistant.md`), à recetter. Ne pas réintroduire
 `ota_manifest_url`/`checkUpdate` sans décision.
