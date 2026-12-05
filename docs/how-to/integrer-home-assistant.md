@@ -70,6 +70,12 @@ Pour une commande sans entité dédiée (alerte, synthèse vocale), publier dire
           payload: '{"cmd":"showPage","page":"alert","title":"Sonnette","msg":"Quelqu''un à la porte"}'
 ```
 
+## 5. Mises à jour de l'application
+
+La découverte ne publie pas d'entité de mise à jour. Pour une carte « Mise à jour disponible »
+avec un bouton **Installer**, ajouter le package de
+[Mettre à jour depuis Home Assistant](mettre-a-jour-depuis-home-assistant.md).
+
 ## Désactiver
 
 Décocher **Découverte Home Assistant** puis enregistrer : à la reconnexion, l'app publie des

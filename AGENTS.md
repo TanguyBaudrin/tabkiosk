@@ -145,7 +145,9 @@ v0.3.3 : build de recette OTA ; `CAMERA`/`RECORD_AUDIO` retirées du manifeste (
 **Non implémenté :** voix (Porcupine + Vosk FR — phase 4), réveil caméra/mouvement, tests
 instrumentés (seuls des tests JVM de validation existent). Les permissions `CAMERA` et `RECORD_AUDIO` ont été
 retirées en v0.3.3 : les réintroduire avec la fonction qui les utilise.
-**Planifié :** FEAT-035 (v0.3.4), mise à jour depuis Home Assistant par manifeste (voir `specs/`).
+**Abandonné :** FEAT-035 (manifeste dans l'app) : la mise à jour depuis Home Assistant passe par
+un package HA (`docs/how-to/mettre-a-jour-depuis-home-assistant.md`), à recetter. Ne pas réintroduire
+`ota_manifest_url`/`checkUpdate` sans décision.
 
 **Limites à garder en tête :** WebView d'Android 8.1 non corrigée, capture par dessin logiciel
 (parfois noire), watchdog inexact de 5 min, HTTP en clair. Voir `docs/explication/limites.md`.

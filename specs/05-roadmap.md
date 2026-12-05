@@ -15,7 +15,7 @@
 | **v0.1.0** | Socle | Kiosque, HTTP/MQTT, device owner, pages locales | — |
 | **v0.2.0** | Fiabilité et sécurité | Fermer les P0/P1, supprimer les crashes et reconnexions | v0.1.0 |
 | **v0.3.0** | Exploitation | OTA, supervision, découverte HA, confort terrain | v0.2.0 |
-| v0.3.1-v0.3.4 | Raccourcis, profils, recette OTA, mise à jour depuis HA | Voir sections | v0.3.0 |
+| v0.3.1-v0.3.3 | Raccourcis, profils, recette OTA (v0.3.4 abandonnée : package HA) | Voir sections | v0.3.0 |
 | **v0.4.0** | Voix locale | Mot-clé + commandes hors-ligne | v0.2.0 |
 | **v1.0.0** | Stable | Tests, CI, licences, soak 7 jours, release | v0.3.0, v0.4.0 |
 
@@ -152,24 +152,19 @@ Publiée par la CI (Release `v0.3.3`) et installée par OTA sur la Tab A le 2026
 2. Refus vérifiés : APK debug (`signature mismatch`), mauvais `sha256`, retour à 0.3.2 (`downgrade refused`).
 3. ✅ `aapt2 dump badging` : aucune permission `CAMERA`/`RECORD_AUDIO`.
 
-## v0.3.4 — Mise à jour depuis Home Assistant (planifié)
+## v0.3.4 — Mise à jour depuis Home Assistant (abandonnée le 2026-12-05)
 
-**Objectif :** voir qu'une nouvelle version existe et l'installer d'un clic dans Home Assistant,
-sans saisir d'URL ni d'empreinte.
+**Décision :** pas de code dans l'app. `FEAT-035` (manifeste, `checkUpdate`, entité `update`
+publiée par la tablette) est remplacé par un package Home Assistant : capteur REST sur la
+dernière GitHub Release, entité MQTT `update` déclarée dans HA, automatisation qui envoie
+`update {url, sha256}` sur **Installer**. Voir
+[Mettre à jour depuis Home Assistant](../docs/how-to/mettre-a-jour-depuis-home-assistant.md).
 
-**Périmètre :**
+**Critères de recette (FR-SYS-12, FR-SYS-13) :**
 
-- `FEAT-035` manifeste de mise à jour (`ota_manifest_url`, `ota_check_hours`), commande
-  `checkUpdate`, `update` sans argument, état `latestVersion`/`updateAvailable`, entité HA
-  `update` + bouton « Rechercher une mise à jour », génération du manifeste au build.
-
-**Dépend de :** recette FEAT-015 (v0.3.3) : FEAT-035 réutilise `Updater` tel quel.
-
-**Critères de sortie :**
-
-1. FR-SYS-10 à FR-SYS-13 vérifiées sur la Tab A.
-2. OTA 0.3.4 → 0.3.5 lancée depuis la carte HA, device owner conservé.
-3. Aucune installation sans action humaine.
+1. Release plus récente publiée ⇒ carte HA « Mise à jour disponible » avec les notes.
+2. **Installer** ⇒ OTA réussie, device owner conservé, entité revenue à `off`.
+3. 24 h sans action ⇒ version installée inchangée.
 
 ## v0.4.0 — Voix locale
 
