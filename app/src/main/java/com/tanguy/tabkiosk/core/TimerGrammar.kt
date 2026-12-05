@@ -69,15 +69,15 @@ object TimerGrammar {
         for ((spoken, seconds) in durations()) {
             val command = """{"cmd":"timer","action":"start","seconds":$seconds}"""
             for (prefix in START_PREFIXES) {
-                list += VoiceGrammar.Phrase(join(prefix, spoken), command, join("Minuteur de", spoken))
+                list += VoiceGrammar.Phrase(join(prefix, spoken), command, Replies.Reply(Replies.Kind.TIMER_STARTED, spoken))
             }
         }
-        fun control(phrases: List<String>, action: String, reply: String) {
-            for (p in phrases) list += VoiceGrammar.Phrase(p, """{"cmd":"timer","action":"$action"}""", reply)
+        fun control(phrases: List<String>, action: String, reply: Replies.Kind) {
+            for (p in phrases) list += VoiceGrammar.Phrase(p, """{"cmd":"timer","action":"$action"}""", Replies.Reply(reply))
         }
-        control(PAUSE_PHRASES, "pause", "Minuteur en pause")
-        control(RESUME_PHRASES, "resume", "Minuteur relancé")
-        control(STOP_PHRASES, "stop", "Minuteur arrêté")
+        control(PAUSE_PHRASES, "pause", Replies.Kind.TIMER_PAUSED)
+        control(RESUME_PHRASES, "resume", Replies.Kind.TIMER_RESUMED)
+        control(STOP_PHRASES, "stop", Replies.Kind.TIMER_STOPPED)
         return list
     }
 

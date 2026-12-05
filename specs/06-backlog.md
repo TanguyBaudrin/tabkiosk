@@ -224,6 +224,7 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 | ID | Prio | Eff. | Description | Critère d'acceptation |
 |---|---|---|---|---|
 | FEAT-037 | P2 | M | **Fait** (recetté le 2026-12-05) — Minuteurs à la voix affichés en surimpression : lancement (« Hey Jarvis, minuteur cinq minutes »), pause, reprise, arrêt (voix, toucher, HTTP, MQTT), sonnerie écran éteint, persistance, état `timers`, événement `timer` | FR-TIM-01 à FR-TIM-07 vérifiées sur la Tab A (voir « Statut FEAT-037 ») |
+| FEAT-038 | P3 | S | **À recetter** — Réponses parlées variées : ≥ 10 formules par action (confirmation, échec, incompréhension, minuteurs), tirage sans répéter les 3 dernières, tutoiement, non configurable (`Replies`, tests JVM). Pause avant les bips de fin portée de 3 à 4 s pour les formules plus longues | Sur la Tab A, `voice_reply` coché : 5 commandes de suite ⇒ 5 réponses différentes ; « minuteur d'une minute » ⇒ durée bien prononcée ; fin de minuteur ⇒ phrase entendue en entier avant les bips |
 
 ## Dette technique
 

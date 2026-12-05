@@ -40,8 +40,8 @@ class TimersTest {
         assertEquals(phrases.map { it.text }, parsed.phrases.map { it.text }) // already normalised
         val five = phrases.first { it.text == "mets un minuteur de cinq minutes" }
         assertEquals("""{"cmd":"timer","action":"start","seconds":300}""", five.command)
-        assertEquals("Minuteur de cinq minutes", five.reply)
-        assertEquals("Minuteur d'une minute", phrases.first { it.text == "minuteur d'une minute" }.reply)
+        assertEquals(Replies.Reply(Replies.Kind.TIMER_STARTED, "cinq minutes"), five.reply)
+        assertEquals(Replies.Reply(Replies.Kind.TIMER_STOPPED), phrases.first { it.text == "arrête le minuteur" }.reply)
         assertTrue(phrases.any { it.text == "lance un minuteur d'un quart d'heure" })
         assertTrue(phrases.any { it.text == "minuteur vingt et une minutes" })
         assertEquals("""{"cmd":"timer","action":"stop"}""", phrases.first { it.text == "arrête le minuteur" }.command)

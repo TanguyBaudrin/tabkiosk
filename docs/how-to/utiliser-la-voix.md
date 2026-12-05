@@ -44,7 +44,7 @@ Deux façons, au choix :
 
 Les phrases reconnues sont celles du champ **Phrases reconnues** (grammaire fermée). Tout le
 reste est ignoré. Si le mot-clé est bien entendu mais la phrase inconnue, un événement
-`rejected` est publié (et « Je n'ai pas compris » est prononcé si **Répondre à voix haute** est
+`rejected` est publié (et « Je n'ai pas compris », « Tu peux répéter ? »… est prononcé si **Répondre à voix haute** est
 coché).
 
 Des phrases de **minuteur** sont aussi reconnues sans rien ajouter (« Hey Jarvis, minuteur cinq
