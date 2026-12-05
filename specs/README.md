@@ -43,7 +43,8 @@ corrigés. Une fonctionnalité non décrite ici n'est pas engagée.
 - v0.3.1 : barre de 5 raccourcis à gauche (FEAT-031, FEAT-033) ; playlist **retirée** (FEAT-032).
 - v0.3.2 : profils de navigation, cookies et sessions séparés, PIN optionnel (FEAT-034).
 - v0.3.3 : build de recette OTA, permissions caméra/micro retirées (TD-008).
-- v0.3.4 (planifié) : mise à jour depuis Home Assistant (FEAT-035).
+- Mise à jour depuis Home Assistant : FEAT-035 abandonné, remplacé par un package HA sans code
+  dans l'app ([how-to](../docs/how-to/mettre-a-jour-depuis-home-assistant.md)), à recetter.
 - OTA et découverte Home Assistant : implémentées (v0.3.0), **à recetter**.
 - Voix, réveil caméra/mouvement, tests instrumentés :
   **non faits** (voir [06-backlog.md](06-backlog.md)).

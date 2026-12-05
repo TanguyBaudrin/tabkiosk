@@ -82,6 +82,9 @@ Sans device owner, Android affiche une demande de confirmation : il faut alors t
 Avec la CI, l'APK d'une GitHub Release sert directement de source OTA (URL publique, empreinte
 dans le fichier `.sha256`) : voir [Publier une version](publier-une-version.md#3-installer-la-release-sur-la-tablette-ota).
 
+Depuis Home Assistant, une carte « Mise à jour disponible » avec un bouton **Installer** se
+monte sans code dans l'app : voir [Mettre à jour depuis Home Assistant](mettre-a-jour-depuis-home-assistant.md).
+
 ### Alternatives
 
 - **adb Wi-Fi** (Android 8.1 le supporte) :

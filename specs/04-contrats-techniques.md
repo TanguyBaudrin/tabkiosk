@@ -182,13 +182,8 @@ Entités `text/shortcut_<n>_url` et `text/shortcut_<n>_label` (n = 1-5, `entity_
 Entité `select/profile` (FEAT-034) : options = noms des profils (« Commun » compris), lecture
 `profile.name`, commande `{"cmd":"profile","name":…}` ; publiée seulement s'il existe au moins
 un profil utilisateur, sinon publiée vide (supprimée).
-Entités `update/app` et `button/check_update` (FEAT-035, **planifié**) : publiées seulement si
-`ota_manifest_url` est renseigné, sinon publiées vides. `update/app` : `device_class: firmware`,
-`entity_category: config`, état lu sur `<base>/state` par `value_template` (`installed_version` =
-`version`, `latest_version` = `latestVersion` ou `version` s'il est vide, `release_summary` =
-`updateNotes`, `in_progress` vrai si `update` ∈ `downloading`, `verified`, `installing`),
-`command_topic` = `<base>/cmd`, `payload_install` = `{"cmd":"update"}`. `button/check_update` :
-payload `{"cmd":"checkUpdate"}`.
+Aucune entité de mise à jour n'est publiée par l'app (FEAT-035 abandonné) : l'entité `update`
+est déclarée côté HA ([how-to](../docs/how-to/mettre-a-jour-depuis-home-assistant.md)).
 Un changement de raccourci ou de profil republie la découverte sur la session ouverte, sans
 reconnexion (`KioskService.discoveryChanged` → `MqttManager.republishDiscovery`).
 Lecture sur `<base>/state`, commandes sur `<base>/cmd`, disponibilité par `state`.
@@ -207,9 +202,7 @@ vide : le topic est toujours publiable (BUG-014).
 ```
 
 L'événement est `ack` si la réponse a `ok:true`, `error` sinon. La mise à jour OTA publie en
-plus un événement `update` par étape : `{ok, status, message, event:"update", ts}`. Une
-vérification du manifeste qui découvre une nouvelle version publie
-`{latestVersion, latestVersionCode, event:"update_available", ts}` (FEAT-035, planifié). Une bascule
+plus un événement `update` par étape : `{ok, status, message, event:"update", ts}`. Une bascule
 de profil publie `{index, name, event:"profile", ts}` avant le redémarrage (FEAT-034).
 
 `ts` = secondes Unix.
@@ -247,8 +240,6 @@ Enveloppe : objet JSON avec `cmd` obligatoire. Une commande inconnue produit
 | `restart` | — | relance l'activité | Fait |
 | `reboot` | — | `dpm.reboot` après 1 s, device owner requis | À recetter (FEAT-004) |
 | `update` | `url`, `sha256` | OTA en arrière-plan, répond `status:"downloading"` | À recetter (FEAT-015) |
-| `update` (sans `url`) | — | OTA de la version annoncée par le manifeste (URL et `sha256` du manifeste) | Planifié (FEAT-035) |
-| `checkUpdate` | — | lit le manifeste maintenant ; répond `latestVersion`, `latestVersionCode`, `updateAvailable` | Planifié (FEAT-035) |
 
 ### Validation
 
@@ -258,8 +249,6 @@ Enveloppe : objet JSON avec `cmd` obligatoire. Une commande inconnue produit
 | Liste blanche | si `url_whitelist` non vide, hôte `http(s)` obligatoirement listé (`url not in whitelist`) |
 | `volume.value` | 0-100 ; `stream` ∈ `music`, `alarm`, `notification`, `ring`, `system` |
 | `update.url` | `http(s)` ; `sha256` = 64 hex si présent ; une seule mise à jour à la fois |
-| `update` sans `url` (FEAT-035) | manifeste lu avec succès et `latestVersionCode` > installé, sinon `no update available` ; `ota_manifest_url` vide ⇒ `missing url` (comportement actuel) |
-| `checkUpdate` (FEAT-035) | `ota_manifest_url` renseigné (`no manifest url`) ; manifeste injoignable ou invalide ⇒ `500` + `lastError` |
 | APK OTA | même paquet, même certificat, `versionCode` ≥ installé, ≤ 100 Mo |
 | `brightness` | borné à 1-255 |
 | `shortcut.index` | 1-5 (`index must be 1-5`) ; emplacement renseigné (`shortcut <n> not set`) |
@@ -294,11 +283,6 @@ Identique en HTTP (`/api/state`) et MQTT (`<base>/state`).
 | `volume` | int | Volume du flux `music` en %, `-1` si illisible |
 | `muted` | bool | Flux `music` coupé |
 | `update` | string | Dernière étape OTA, vide si aucune |
-| `latestVersion` | string | Dernière `versionName` lue dans le manifeste, vide si jamais lue (FEAT-035, planifié) |
-| `latestVersionCode` | int | `versionCode` correspondant, `0` si inconnu (FEAT-035) |
-| `updateAvailable` | bool | `latestVersionCode` > `versionCode` installé (FEAT-035) |
-| `updateNotes` | string | Champ `notes` du manifeste, ≤ 255 caractères (FEAT-035) |
-| `updateChecked` | int | Secondes Unix de la dernière lecture réussie du manifeste, `0` sinon (FEAT-035) |
 | `battery` | int | Pourcentage, `-1` si inconnu |
 | `charging` | bool | En charge |
 | `ip` | string | Première IPv4 non-loopback |
@@ -349,8 +333,6 @@ Fichier `SharedPreferences` **`kiosk`**. Les clés sont stables : aucune migrati
 | `mqtt_ca` | string | `""` | PEM |
 | `mqtt_client_cert` / `mqtt_client_key` | string | `""` | PEM, ensemble ; clé PKCS#8 ; clé = secret |
 | `http_rate_limit` | int | `60` | 0-10000 |
-| `ota_manifest_url` | string | `""` | Vide ⇒ pas de vérification ni d'entité HA `update` ; sinon `http(s)` (FEAT-035, planifié) |
-| `ota_check_hours` | int | `6` | 0-168 ; `0` ⇒ uniquement au démarrage du service et sur `checkUpdate` (FEAT-035) |
 | `ha_published` | bool | `false` | Interne, non exporté |
 | `voice_enabled` | bool | `false` | Inutilisé (v0.4.0) |
 | `wake_word` | string | `ok tablette` | Inutilisé (v0.4.0) |
@@ -359,28 +341,6 @@ Clés retirées (FEAT-032) : `playlist`, `playlist_dwell`, `playlist_autostart` 
 démarrage (`ensureDefaults`), ignorées sans erreur à l'import.
 
 Détail utilisateur : [docs/reference/configuration.md](../docs/reference/configuration.md).
-
-## Manifeste de mise à jour (FEAT-035, planifié)
-
-Document JSON servi en `GET` à `ota_manifest_url`, produit par le build :
-
-```json
-{"versionCode":7,"versionName":"0.3.4","url":"tabkiosk-0.3.4.apk","sha256":"<64 hex>","notes":"…"}
-```
-
-| Champ | Règle |
-|---|---|
-| `versionCode` | entier > 0, obligatoire |
-| `versionName` | non vide, ≤ 32 caractères, obligatoire |
-| `url` | `http(s)` absolue, ou relative à `ota_manifest_url` ; obligatoire |
-| `sha256` | 64 hex, **obligatoire** (contrairement à `update` avec `url`) |
-| `notes` | facultatif, tronqué à 255 caractères |
-
-Lecture : délai 10 s, corps ≤ 16 Ko, champs inconnus ignorés. Un manifeste invalide ne remplace
-pas la dernière version connue. Le manifeste et l'APK ne passent pas par `url_whitelist` (comme
-`update.url`) : la garantie reste le contrôle de paquet, de signature et de `versionCode` de
-`Updater`. La lecture n'installe jamais rien (FR-SYS-13). Ni `ota_manifest_url` ni le manifeste
-ne contiennent de secret ; l'URL est journalisée sans sa requête (`KioskLog.redactUrl`).
 
 ## Pages locales et bridge
 

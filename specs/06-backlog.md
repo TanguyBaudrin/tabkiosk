@@ -26,8 +26,8 @@ La 0.3.3 est publiée par la CI (Release `v0.3.3`) et **installée par OTA sur l
 | 1 | Recetter les cas de refus OTA : APK debug (`signature mismatch`), mauvais `sha256`, retour à 0.3.2 (`downgrade refused`) | Dernier critère de FEAT-015 | FEAT-015 |
 | 2 | Recetter la découverte HA (entités, raccourcis, `select` profil) | Critère de sortie v0.3.0/v0.3.1 | FEAT-016, FEAT-031, FEAT-033 |
 | 3 | Finir les critères FEAT-034 (PIN, 5 échecs, reboot, sessions « Commun ») et dérouler les autres recettes v0.3.x | Clore v0.3.x | 05-roadmap |
-| 4 | Implémenter la mise à jour depuis HA | Demandé ; s'appuie sur `Updater` recetté | FEAT-035 |
-| 5 | Compléter les tests JVM (routeur, analyse du manifeste) | Base posée en v0.3.0 | TD-001 |
+| 4 | Recetter la mise à jour depuis HA (package du how-to, carte « Mise à jour disponible », **Installer**) | Remplace FEAT-035, aucun code dans l'app | FR-SYS-12 |
+| 5 | Compléter les tests JVM (routeur) | Base posée en v0.3.0 | TD-001 |
 
 Ensuite : v0.4.0 (voix locale) ou v1.0.0 (stabilisation), au choix.
 
@@ -172,11 +172,11 @@ avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas 
 |---|---|---|---|---|
 | FEAT-034 | P2 | M | Profils de navigation (cookies/sessions séparés, PIN 4 chiffres, bouton en bas de la barre, gestion réglages + MQTT/HTTP, `select` HA) | FR-PRF-01 à FR-PRF-08 vérifiées sur la Tab A |
 
-## Fonctionnalités — v0.3.4
+## Fonctionnalités — v0.3.4 (abandonnée)
 
 | ID | Prio | Eff. | Description | Critère d'acceptation |
 |---|---|---|---|---|
-| FEAT-035 | P2 | M | Mise à jour depuis Home Assistant : manifeste JSON (`ota_manifest_url`, vérifié toutes les `ota_check_hours`), commande `checkUpdate`, `update` sans argument, état `latestVersion`/`latestVersionCode`/`updateAvailable`/`updateNotes`/`updateChecked`, événement `update_available`, entités HA `update/app` et `button/check_update`, réglages, tâche mise qui écrit le manifeste à côté de l'APK, tests JVM de l'analyse du manifeste | FR-SYS-10 à FR-SYS-13 vérifiées sur la Tab A : manifeste 0.3.5 publié ⇒ carte HA « Mise à jour disponible » ; **Installer** ⇒ 0.3.5 installée, device owner conservé ; manifeste invalide ⇒ `lastError`, rien installé ; 24 h sans action ⇒ rien installé |
+| FEAT-035 | P2 | M | **Abandonné (2026-12-05)** : remplacé par un package Home Assistant sans code dans l'app ([how-to](../docs/how-to/mettre-a-jour-depuis-home-assistant.md) : capteur REST sur la dernière GitHub Release, entité MQTT `update`, automatisation qui envoie `update {url, sha256}`). Périmètre initial : manifeste JSON (`ota_manifest_url`, vérifié toutes les `ota_check_hours`), commande `checkUpdate`, `update` sans argument, état `latestVersion`/`latestVersionCode`/`updateAvailable`/`updateNotes`/`updateChecked`, événement `update_available`, entités HA `update/app` et `button/check_update`, réglages, tâche mise qui écrit le manifeste à côté de l'APK, tests JVM de l'analyse du manifeste | FR-SYS-10 à FR-SYS-13 vérifiées sur la Tab A : manifeste 0.3.5 publié ⇒ carte HA « Mise à jour disponible » ; **Installer** ⇒ 0.3.5 installée, device owner conservé ; manifeste invalide ⇒ `lastError`, rien installé ; 24 h sans action ⇒ rien installé |
 
 ## Fonctionnalités — v0.4.0 (voix)
 
