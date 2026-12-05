@@ -139,17 +139,18 @@ leurs identifiants ; tous les autres réglages restent communs.
 2. Bascule ≤ 5 s, lock task conservé, aucun lanceur visible.
 3. Sessions d'avant la mise à jour retrouvées dans « Commun ».
 
-## v0.3.3 — Build de recette OTA (code livré, recette en attente)
+## v0.3.3 — Build de recette OTA (publiée, refus OTA à recetter)
 
 **État (2026-12-05) :** build release OK (`versionName 0.3.3`, `versionCode 6`), 25 tests JVM
 verts. Seul changement fonctionnel : `TD-008` (`CAMERA`, `RECORD_AUDIO` et les `uses-feature`
 caméra/micro retirés du manifeste). Sert d'APK cible pour recetter FEAT-015 depuis 0.3.2.
+Publiée par la CI (Release `v0.3.3`) et installée par OTA sur la Tab A le 2026-12-05.
 
 **Critères de sortie :**
 
-1. OTA 0.3.2 → 0.3.3 par `update` : installée sans confirmation, device owner et lock task conservés.
+1. ✅ OTA 0.3.2 → 0.3.3 par `update` : installée sans confirmation, device owner et lock task conservés (2026-12-05).
 2. Refus vérifiés : APK debug (`signature mismatch`), mauvais `sha256`, retour à 0.3.2 (`downgrade refused`).
-3. `aapt2 dump badging` : aucune permission `CAMERA`/`RECORD_AUDIO`.
+3. ✅ `aapt2 dump badging` : aucune permission `CAMERA`/`RECORD_AUDIO`.
 
 ## v0.3.4 — Mise à jour depuis Home Assistant (planifié)
 

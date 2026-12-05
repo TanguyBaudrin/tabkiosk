@@ -40,8 +40,11 @@ Toujours une seule fois : **Settings → Actions → General → Workflow permis
    | `fix:` | correctif `0.3.3 → 0.3.4` | Corrections |
    | `feat:` | correctif aussi `0.3.3 → 0.3.4` | Fonctionnalités |
    | `feat!:` ou pied `BREAKING CHANGE:` | mineure `0.3.3 → 0.4.0` | — |
-   | `docs:` | aucune Release à elle seule, figure dans la suivante | Documentation |
-   | `chore:`, `ci:`, `build:`, `test:`, `refactor:` | aucune Release à elles seules | masquées |
+   | `perf:`, `revert:` | correctif | Performances, Annulations |
+   | `docs:`, `chore:`, `ci:`, `build:`, `test:`, `refactor:` | aucune Release, absents du changelog | masquées |
+
+   Seuls les commits qui figurent au changelog déclenchent une PR de release : un changement de
+   doc ou de specs ne produit pas de nouvel APK.
 
    Pour imposer une version (ex. ouvrir la v0.4.0 voix), ajouter au commit le pied
    `Release-As: 0.4.0`.
