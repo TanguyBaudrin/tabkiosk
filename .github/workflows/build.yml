@@ -1,7 +1,9 @@
 # Build, test et publication de l'APK (TD-003).
 #
 # - push sur main, pull request, lancement manuel : tests JVM + APK release, artefact 90 jours.
-# - tag v* (ex. v0.3.3) : idem, puis GitHub Release avec l'APK et son SHA-256.
+# - appelé par release-please.yml (input `tag`) quand une Release vient d'être créée : l'APK et
+#   son SHA-256 sont ajoutés à cette Release. C'est le chemin normal de publication.
+# - tag v* poussé à la main : idem, la Release est créée si elle n'existe pas.
 #
 # Signature : secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
 # (voir docs/how-to/publier-une-version.md). Sans eux (PR depuis un fork), l'APK est signé en
@@ -16,17 +18,27 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag de la Release à compléter (ex. v0.3.4)
+        type: string
+        required: true
 
 permissions:
   contents: read
 
+# github.workflow vaut le nom de l'appelant en workflow_call : le build lancé par release-please
+# ne s'annule pas avec le build du même push sur main.
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref }}
+  cancel-in-progress: ${{ inputs.tag == '' && !startsWith(github.ref, 'refs/tags/') }}
 
 env:
   # SHA-256 du certificat de keystore/tabkiosk.jks (public : il figure dans chaque APK).
   EXPECTED_CERT_SHA256: 5a48c36e107f1da4162f092fd6f3dcaa97feab9ea6bcc1e6a5f81270394043f5
+  # Tag à publier : input de release-please, sinon tag poussé à la main, sinon vide.
+  RELEASE_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name || '') }}
 
 jobs:
   build:
@@ -36,6 +48,8 @@ jobs:
       signed: ${{ steps.signing.outputs.signed }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.sha }}
 
       - name: "Outils mise (JDK 21, Gradle, cmdline-tools Android)"
         uses: jdx/mise-action@v2
@@ -106,8 +120,8 @@ jobs:
             exit 1
           fi
 
-          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v$VERSION" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} ≠ versionName $VERSION (attendu v$VERSION)."
+          if [ -n "$RELEASE_TAG" ] && [ "$RELEASE_TAG" != "v$VERSION" ]; then
+            echo "::error::Tag $RELEASE_TAG ≠ versionName $VERSION (attendu v$VERSION)."
             exit 1
           fi
 
@@ -137,7 +151,7 @@ jobs:
           retention-days: 90
 
   release:
-    if: github.ref_type == 'tag' && needs.build.outputs.signed == 'true'
+    if: (inputs.tag || github.ref_type == 'tag') && needs.build.outputs.signed == 'true'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -151,11 +165,21 @@ jobs:
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ env.RELEASE_TAG }}
         run: |
           SHA=$(cut -d' ' -f1 out/*.apk.sha256)
-          gh release create "$TAG" out/* \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "TabKiosk ${TAG#v}" \
-            --generate-notes \
-            --notes "SHA-256 de l'APK : \`$SHA\`"
+          LINE="SHA-256 de l'APK : \`$SHA\`"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # Release créée par release-please : on ajoute l'APK et l'empreinte aux notes.
+            gh release upload "$TAG" out/* --repo "$GITHUB_REPOSITORY" --clobber
+            BODY=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body -q .body)
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes "$BODY
+
+          $LINE"
+          else
+            gh release create "$TAG" out/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "TabKiosk ${TAG#v}" \
+              --generate-notes \
+              --notes "$LINE"
+          fi

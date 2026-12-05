@@ -100,6 +100,8 @@ Flux : `HTTP` (thread NanoHTTPD) et `MQTT` (thread Paho) → **thread principal*
 - **CI** (`.github/workflows/build.yml`) : signe avec les secrets `KEYSTORE_*`/`KEY_*` et refuse tout
   certificat ≠ `EXPECTED_CERT_SHA256`. Ne jamais modifier cette empreinte ni afficher les secrets ;
   un tag `v*` doit être égal à `v<versionName>` et publie une GitHub Release (source OTA).
+- **Version** : seule source `version.txt` (release-please) ; `versionCode` en est dérivé dans
+  `app/build.gradle.kts`. Ne pas réécrire de `versionCode` en dur. Commits en Conventional Commits.
 - **Ne pas perdre le keystore** : avec le device owner actif, une signature différente rend la
   tablette non mettable à jour sans réinitialisation d'usine.
 - **Ne pas retirer le device owner à la légère** : c'est irréversible sans factory reset.

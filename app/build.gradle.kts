@@ -14,6 +14,14 @@ val keystoreProps = Properties().apply {
 }
 val hasKeystore = keystorePropsFile.exists()
 
+// Version unique : version.txt (tenu à jour par release-please). versionCode en est dérivé,
+// donc toujours croissant : 0.3.4 ⇒ 304, 1.0.0 ⇒ 10000. Mineure et correctif ≤ 99.
+val appVersion = rootProject.file("version.txt").readText().trim()
+val appVersionCode = appVersion.split(".").map { it.toInt() }.let { (major, minor, patch) ->
+    require(minor in 0..99 && patch in 0..99) { "version.txt : mineure et correctif doivent être ≤ 99 ($appVersion)" }
+    major * 10_000 + minor * 100 + patch
+}
+
 android {
     namespace = "com.tanguy.tabkiosk"
     compileSdk = 35
@@ -22,8 +30,8 @@ android {
         applicationId = "com.tanguy.tabkiosk"
         minSdk = 26
         targetSdk = 27
-        versionCode = 6
-        versionName = "0.3.3"
+        versionCode = appVersionCode
+        versionName = appVersion
     }
 
     signingConfigs {

@@ -15,11 +15,10 @@ Le dépôt signe avec `keystore/tabkiosk.jks` et `keystore.properties` (ignorés
 ## Procédure
 
 1. Modifier le code.
-2. Incrémenter `versionCode` et `versionName` dans `app/build.gradle.kts` :
-   ```kotlin
-   versionCode = 4
-   versionName = "0.3.1"
-   ```
+2. Pour un build local destiné à la tablette, changer la version dans `version.txt`
+   (ex. `0.3.4`) : `versionName` en est lu et `versionCode` en est dérivé
+   (`majeure × 10000 + mineure × 100 + correctif`, soit `304`). En temps normal, c'est
+   release-please qui modifie ce fichier : voir [Publier une version](publier-une-version.md).
 3. Rebuilder :
    ```bash
    mise run build
@@ -99,10 +98,10 @@ dans le fichier `.sha256`) : voir [Publier une version](publier-une-version.md#3
 | Message | Cause | Solution |
 |---|---|---|
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Signatures différentes | Revenir à la clé d'origine |
-| `INSTALL_FAILED_VERSION_DOWNGRADE` | `versionCode` plus petit | Incrémenter `versionCode` |
+| `INSTALL_FAILED_VERSION_DOWNGRADE` | `versionCode` plus petit | Augmenter la version dans `version.txt` |
 | `INSTALL_FAILED_OLDER_SDK` | `minSdk` trop élevé | Garder `minSdk 26` |
 | `Failure [DELETE_FAILED_DEVICE_POLICY_MANAGER]` | App device owner, ou **Bloquer la désinstallation** actif | Décocher l'option ; sinon réinitialisation d'usine |
 | OTA `signature mismatch` | APK signé par une autre clé | Rebuilder avec `keystore/` |
 | OTA `sha256 mismatch` | Fichier différent de l'empreinte | Recalculer l'empreinte, vérifier l'URL |
-| OTA `downgrade refused` | `versionCode` plus petit | Incrémenter `versionCode` |
+| OTA `downgrade refused` | `versionCode` plus petit | Augmenter la version dans `version.txt` |
 | OTA `HTTP 404` / délai | URL fausse ou serveur injoignable depuis la tablette | Tester l'URL depuis le navigateur de la tablette |
