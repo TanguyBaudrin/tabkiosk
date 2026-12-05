@@ -1,0 +1,237 @@
+# 06 — Backlog
+
+Tâches actionnables, ordonnées. Une tâche ne se ferme que si son **critère d'acceptation** est
+vérifié et si `specs/` + `docs/` sont à jour.
+
+## Légende
+
+| Champ | Valeurs |
+|---|---|
+| Priorité | `P0` sécurité/perte de données, `P1` fiabilité/usage, `P2` confort, `P3` plus tard |
+| Effort | `S` ≤ 1/2 j, `M` 1-3 j, `L` > 3 j |
+| Statut | `À faire`, `En cours`, `À recetter` (code + docs + build OK, test API 27 restant), `Fait`, `Abandonné` |
+
+Les identifiants ne sont jamais réutilisés. Les numéros `FEAT-001` et `FEAT-008` ont été fusionnés
+dans `BUG-001` et `BUG-007` : ne pas les réattribuer.
+
+## Prochaines actions (ordre recommandé)
+
+La v0.2.0 est recettée et close. Le code des v0.3.0, v0.3.1 (raccourcis, playlist retirée) et
+v0.3.2 (profils de navigation) est livré (build release OK, `versionName 0.3.2`, `versionCode 5`,
+25 tests JVM verts) mais **rien n'est encore testé sur l'appareil**.
+
+| # | Tâche | Pourquoi maintenant | Réf. |
+|---|---|---|---|
+| 1 | Installer 0.3.2 sur la Tab A (`mise run install`) | Même keystore ⇒ device owner conservé | — |
+| 2 | Recetter la bascule de profil en premier (redémarrage + lock task) | Seul mécanisme nouveau et risqué de la v0.3.2 | FEAT-034 |
+| 3 | Dérouler les recettes v0.3.0, v0.3.1 et v0.3.2 ci-dessous, OTA et HA en priorité (test OTA avec un APK 0.3.3) | Critères de sortie v0.3.x | 05-roadmap |
+| 4 | Retirer `CAMERA`/`RECORD_AUDIO` | Moindre privilège | TD-008 |
+| 5 | Initialiser Git | Le dépôt n'est pas versionné | TD-004 |
+| 6 | Compléter les tests JVM (routeur) | Base posée en v0.3.0 | TD-001 |
+
+Ensuite : v0.4.0 (voix locale) ou v1.0.0 (stabilisation), au choix.
+
+## Statut v0.3.2
+
+| Réf. | Statut | Livré | Recette sur la Tab A |
+|---|---|---|---|
+| FEAT-034 | À recetter | Profils de navigation : `Profiles` (validation, PIN haché, `swapDataDir`), `ProfileManager` (échange de `app_webview` au démarrage, bascule par redémarrage), bouton en bas de la barre, section des réglages, commandes `profile`/`setProfile`/`deleteProfile`, état `profile`/`profiles`, `select/profile` HA, événement `profile` | Sans profil ⇒ pas de bouton ; créer « Alice » (PIN) et « Bob » ; se connecter à TidyQuest dans Alice ⇒ déconnecté dans Bob ⇒ reconnecté au retour dans Alice ; PIN faux refusé, 5 échecs ⇒ 30 s ; après bascule : lock task actif, pas de lanceur, MQTT `offline` puis `online`, bascule ≤ 5 s ; `profile {"name":"Bob"}` ⇒ bascule, nom inconnu ⇒ `400` ; `setProfile`/`deleteProfile` par MQTT, option HA à jour ; `deleteProfile 0` ⇒ `400` ; suppression ⇒ `profiles/<n>` absent ; aucun PIN dans `/api/logs` ni dans `/api/config` sans `secrets=1` ; reboot ⇒ profil conservé ; sessions d'avant la mise à jour présentes dans « Commun » |
+| TD-001 | Partiel | +4 tests JVM (`Profiles` : PIN, hachage, nom, échange de dossiers) | `testReleaseUnitTest` vert (25 tests) |
+
+## Statut v0.3.1
+
+| Réf. | Statut | Livré | Recette sur la Tab A |
+|---|---|---|---|
+| FEAT-031 | À recetter | Barre `ShortcutBar` (5 emplacements `shortcut_<n>_url`/`_label`), favicons `FaviconCache` (cache disque 7 j, `onReceivedIcon`), commande `shortcut`, état `shortcuts`, boutons HA `shortcut_<n>` | Aucun raccourci ⇒ pas de barre ; emplacements 1 et 4 ⇒ 2 boutons avec favicon (HA + site externe), appui ⇒ page affichée et surlignée ; hotspot 5 taps toujours fonctionnel ; URL hors liste blanche ⇒ refusée ; `shortcut index 2` ⇒ page ; emplacement vide ⇒ `400` ; boutons HA présents |
+| FEAT-032 | À recetter | `Playlist` supprimée : commandes, réglages, `state.playlist`, entité HA ; clés `playlist*` purgées et ignorées à l'import | `{"cmd":"playlist",…}` / `next` ⇒ `400` ; `/api/state` sans `playlist` ; `switch.…_playlist` disparu de HA ; import d'un export 0.3.0 ⇒ `200` |
+| FEAT-033 | À recetter | Commande `setShortcut` (partielle, validation partagée `Shortcuts.validate`), 10 entités texte HA (catégorie Configuration), republication HA sans reconnexion | Champ HA « Raccourci 2 : URL » modifié ⇒ bouton à jour sur la tablette, aucune reconnexion dans `/api/logs` ; URL vidée ⇒ bouton retiré (tablette et HA) ; URL hors liste ⇒ événement `error`, champ HA revenu à l'ancienne valeur |
+| TD-001 | Partiel | +7 tests JVM (`Shortcuts` : icône, origine, initiale, validation) | `testReleaseUnitTest` vert (21 tests) |
+
+## Statut v0.3.0
+
+| Réf. | Statut | Livré | Recette sur la Tab A |
+|---|---|---|---|
+| FEAT-015 | À recetter | Commande `update {url, sha256}` : téléchargement, contrôle paquet/signature/version, `PackageInstaller` ; état `update`, événement MQTT `update` | APK 0.3.3 même clé ⇒ installé sans confirmation, app relancée, device owner conservé ; APK debug ⇒ `signature mismatch` |
+| FEAT-016 | À recetter | `HaDiscovery` : 10 entités, disponibilité par `state`, retrait à la désactivation | Entités visibles dans HA ; interrupteur écran et luminosité effectifs ; désactivation ⇒ entités retirées |
+| FEAT-003 | À recetter | `GET`/`POST /api/config`, validation tout ou rien, secrets avec `?secrets=1` | Export complet → `pm clear` → import ⇒ réglages restaurés ; clé inconnue ⇒ `400`, rien modifié |
+| FEAT-004 | À recetter | Commande `reboot` (device owner, après 1 s) | Tablette redémarre, kiosque relancé |
+| FEAT-005 | À recetter | Option `block_uninstall` via `applyPolicies` | Option on ⇒ `adb uninstall` refusé ; off ⇒ autorisé |
+| FEAT-007 | À recetter | `SleepSchedule` : plage horaire (passe minuit) + inactivité | Plage dans 2 min ⇒ écran éteint puis rallumé ; inactivité 1 min ⇒ éteint |
+| FEAT-009 | Abandonné | Retiré avec la playlist (FEAT-032) | — |
+| FEAT-011 | À recetter | `showPage` `title`/`msg` (alert), `reason` (offline) | Alerte affichée avec accents et apostrophe |
+| FEAT-012 | À recetter | `/api/screenshot?scale&format&quality` | `scale=0.5&format=jpeg` ⇒ JPEG de demi-taille, plus léger |
+| FEAT-013 | À recetter | Commandes `volume`, `mute`, `unmute` ; état `volume`, `muted` | `volume 30` audible ; `mute` ⇒ `speak` muet |
+| FEAT-014 | À recetter | `UrlPolicy` + option `url_whitelist` ; liens bloqués dans la page | Hôte hors liste ⇒ `400` ; lien vers un hôte non listé ⇒ toast, page inchangée |
+| FEAT-017 | À recetter | `RateLimiter` : 10 échecs/min/IP, `http_rate_limit` (défaut 60) | 11 tokens faux ⇒ `429` ; 61 requêtes/min ⇒ `429` |
+| FEAT-018 | À recetter | `MqttTls` : CA privée, certificat client PEM | Mosquitto TLS avec CA privée et `require_certificate` ⇒ connecté |
+| TD-001 | Partiel | 14 tests JVM (liste blanche, plage horaire, validations) | `mise exec -- ./gradlew :app:testReleaseUnitTest` vert |
+
+## Statut v0.2.0 (recette validée le 2026-12-02)
+
+| Réf. | Statut | Livré | Recette sur la Tab A |
+|---|---|---|---|
+| BUG-001 | Fait | Fail-closed, comparaison en temps constant, token vide régénéré (démarrage et réglages) | Vider le token dans les prefs ⇒ `401` partout sauf `/health` |
+| BUG-002 | Fait | `/api/show` passe par le routeur ; `400` refus, `500` échec, aucun crash ; URL d'intent prise en compte au démarrage à froid | `url=ftp://x` ⇒ `400` ; activité tuée puis `/api/show` ⇒ URL affichée |
+| BUG-003 | Fait | Index courant ; `next`/`prev` en boucle, relance du `dwell` | A,B,C : next×3 ⇒ B,C,A ; prev depuis A ⇒ C ; pas de saut au tick |
+| BUG-004 | Fait | `ensureTransports` par empreinte | Ouvrir/fermer les réglages ⇒ aucune reconnexion MQTT (`/api/logs`) |
+| BUG-005 | Fait | `Playlist.stop()` dans `onDestroy` | `restart` pendant une playlist ⇒ `playlist:false`, plus de tick |
+| BUG-006 | Fait | `appUptime` ajouté | `appUptime` < `uptime`, remis à 0 après redémarrage de l'app |
+| BUG-007 | Fait | `isInteractive` + récepteur écran | Bouton power ⇒ `screen:"off"` publié aussitôt |
+| BUG-008 | Fait | Port validé 1024-65535, valeur stockée bornée | Port 0 / 99999 ⇒ message, ancien port actif |
+| BUG-009 | Fait | Watchdog relance service et activité (si `launch_on_boot`) | `am stop-service` ⇒ service relancé ≤ 5 min |
+| BUG-010 | Fait | Connexion/arrêt Paho sur thread dédié | Enregistrer avec broker injoignable ⇒ pas de gel |
+| BUG-011 | Fait | Liste blanche `LocalPages` | `showPage foo` ⇒ `400` / événement `error` |
+| BUG-012 | Fait | `/local/` par liste blanche | `/local/..%2F..%2Fetc` ⇒ `404` |
+| BUG-013 | Fait | `Content-Length` > 64 Ko ⇒ `413` ; JSON invalide ⇒ `400` | Corps de 1 Mo ⇒ `413` |
+| BUG-014 | Fait | `device_id` et `mqtt_base` validés | Identifiant vide ou `a/b` ⇒ refusé |
+| BUG-015 | Fait | Moteur TTS unique, `shutdown` à l'arrêt du service | 10 `speak` rapides ⇒ pas de crash, dernier prononcé |
+| BUG-016 | Fait | `400` explicite pour paramètre non scalaire | `GET ?cmd=playlist&urls=a&urls=b` ⇒ `400` |
+| FEAT-002 | Fait | `KioskLog` + `GET /api/logs` | 200 lignes max, aucun token/mot de passe/PIN |
+| FEAT-006 | Fait | Bouton PIN **Quitter/Reverrouiller le kiosque**, `exitKiosk`/`enterKiosk` | PIN correct ⇒ lock task levé ; faux ⇒ refus |
+| TD-016 | Fait | `pendingUrl` supprimé (corrige l'URL d'intent écrasée au démarrage) | Voir BUG-002 |
+| DOC-003, DOC-004, DOC-006 | Fait | Schéma d'état, limites GET, fail-closed documentés | Relecture |
+
+Hors périmètre initial mais livré : comparaison du token en temps constant (moitié de
+`FEAT-017`, la limitation de débit reste à faire), publication `offline` retenue lors d'un arrêt
+MQTT volontaire, champ d'état `kioskLock`.
+
+Changement de contrat : une commande refusée en HTTP répond désormais `400` (auparavant `200`
+avec `ok:false`). Les automatisations qui testaient uniquement `ok` ne sont pas affectées.
+
+## Bugs
+
+| ID | Prio | Zone | Eff. | Constat | Critère d'acceptation |
+|---|---|---|---|---|---|
+| BUG-001 | P0 | HTTP | S | `httpToken` vide ⇒ auth désactivée (`HttpApiServer`) | Token vide ⇒ `401` sur toutes les routes protégées ; `/health` reste `200` ; les réglages refusent ou régénèrent un token vide |
+| BUG-002 | P1 | HTTP | S | `/api/show` répond `200` même pour un schéma refusé ; exception possible dans `runOnMain` si l'activité ne peut pas démarrer | Schéma refusé ⇒ `400` ; échec de démarrage ⇒ `500` propre, aucun crash |
+| BUG-003 | P1 | Playlist | S | `next()` saute une page et `prev()` rejoue la page suivante (`Playlist`) | Depuis A : next→B, next→C, next→A ; prev depuis A→C ; aucun doublon au tick suivant |
+| BUG-004 | P1 | Service | M | `onStartCommand` appelle `applyConfig()` à chaque `start()`, et l'activité appelle `start()` à chaque `onCreate` | Ouvrir/fermer les réglages ne coupe ni MQTT ni HTTP ; `start()` réutilise l'instance |
+| BUG-005 | P1 | Playlist | S | `Playlist.stop()` n'est jamais appelé dans `onDestroy` | Destruction de l'activité ⇒ 0 tick, `playlistRunning=false` |
+| BUG-006 | P2 | État | S | `uptime` est l'uptime de l'appareil, pas de l'app (`State`) | `appUptime` ajouté, `uptime` documenté comme uptime device, schéma aligné |
+| BUG-007 | P2 | État | S | `screen` est approximé par les commandes ; faux après bouton power ou timeout | Utiliser `PowerManager.isInteractive` ; l'état change au plus tard au heartbeat |
+| BUG-008 | P1 | Réglages | S | Port HTTP non validé (0, 99999 acceptés) | Port hors 1024-65535 refusé avec message ; ancienne valeur conservée |
+| BUG-009 | P1 | Watchdog | M | Le watchdog ne vérifie que le service et ne relance pas l'activité ; la doc a été corrigée sur `force-stop` | Le watchdog relance le service après `am stop-service` ; la relance de l'activité est assurée ou documentée comme non garantie |
+| BUG-010 | P2 | MQTT | S | `stop()` bloque le thread principal jusqu'à 1 s (`waitForCompletion`) | Arrêt asynchrone ; enregistrement des réglages sans jank ni ANR |
+| BUG-011 | P1 | Commandes | S | `showPage` accepte n'importe quel nom ; page inconnue ⇒ page hors ligne | Whitelist `status`, `screensaver`, `offline`, `alert` ; nom inconnu ⇒ `400` |
+| BUG-012 | P2 | HTTP | S | `local()` assainit par `replace("..", "")`, insuffisant | Whitelist de noms de fichiers ; tout chemin non canonique ⇒ `404` |
+| BUG-013 | P2 | HTTP | S | Aucune limite de taille du corps POST | Corps > 64 Ko ⇒ `413`, mémoire bornée |
+| BUG-014 | P2 | Config | S | `deviceId` peut être vide ⇒ topic `tabkiosk/` et client ID `tabkiosk-` | Identifiant vide refusé ou régénéré ; topic toujours valide |
+| BUG-015 | P1 | Audio | M | TTS recréé à chaque `speak`, jamais libéré, course possible entre appels | Moteur unique, `shutdown` maîtrisé, 10 appels rapides sans crash, dernier message prononcé |
+| BUG-016 | P2 | HTTP | S | `GET /api/command` ne peut pas exprimer `urls[]` ; échec ambigu | `400` explicite pour les paramètres non scalaires, ou support d'un paramètre `payload` JSON |
+
+## Fonctionnalités — v0.2.0
+
+| ID | Prio | Eff. | Description | Critère d'acceptation |
+|---|---|---|---|---|
+| FEAT-002 | P1 | M | Journaux consultables : anneau mémoire + `GET /api/logs` | 200 dernières lignes, sans token ni mot de passe |
+| FEAT-006 | P1 | M | Sortie de kiosque protégée par PIN (`stopLockTask`) | PIN correct ⇒ lock task levé ; mauvais PIN ⇒ refus |
+
+## Fonctionnalités — v0.3.0
+
+| ID | Prio | Eff. | Description | Critère d'acceptation |
+|---|---|---|---|---|
+| FEAT-003 | P2 | M | Export/import JSON de la configuration | Export puis import restaure tous les réglages |
+| FEAT-004 | P2 | S | Redémarrage distant (device owner) | Commande `reboot` exécutée, appareil redémarre |
+| FEAT-005 | P2 | S | Blocage de la désinstallation | `setUninstallBlocked` effectif, réversible |
+| FEAT-007 | P2 | M | Veille programmable (plage horaire, idle) | Écran éteint/allumé selon la plage |
+| FEAT-009 | P2 | S | ~~Démarrage automatique de la playlist~~ — Abandonné (FEAT-032) | — |
+| FEAT-011 | P2 | S | Paramètres natifs de `showPage` (`title`, `msg`) | Alerte affichée sans URL `file://` complète |
+| FEAT-012 | P2 | S | Options de capture (échelle, JPEG, qualité) | Paramètres respectés, taille réduite |
+| FEAT-013 | P2 | S | Contrôle du volume et mute | Commandes volume/mute effectives |
+| FEAT-014 | P2 | M | Liste blanche d'URLs configurable | URL hors liste refusée |
+| FEAT-015 | P2 | L | Mise à jour APK pilotée par HTTP/MQTT | APK téléchargé, signature vérifiée, device owner conservé |
+| FEAT-016 | P2 | M | Découverte MQTT Home Assistant | Entités découvertes sur une instance locale |
+| FEAT-017 | P2 | M | Token en temps constant + limitation de débit | Pas de timing exploitable, 429 au-delà du seuil |
+| FEAT-018 | P2 | M | CA personnalisée / certificat client MQTT | Broker TLS privé accepté |
+| FEAT-019 | P3 | M | Profils de configuration | Deux profils commutables |
+| FEAT-020 | P3 | M | File d'alertes avec priorité | Alertes ordonnées, non écrasées |
+| FEAT-021 | P3 | S | Helper ADB Wi-Fi documenté et scripté | Script connecte et installe à distance |
+| FEAT-022 | P3 | S | Vérification de synchronisation horaire | Alerte si dérive > 5 min |
+| FEAT-023 | P3 | M | Comportement selon batterie | Luminosité/veille adaptées au niveau |
+| FEAT-024 | P3 | M | Thème et libellés des pages locales | Thème clair/sombre, FR/EN |
+
+## Fonctionnalités — v0.3.1
+
+| ID | Prio | Eff. | Description | Critère d'acceptation |
+|---|---|---|---|---|
+| FEAT-031 | P2 | M | Barre de 5 raccourcis à gauche (URL + libellé, favicon), commande `shortcut`, boutons HA | FR-SC-01 à FR-SC-09 vérifiées sur la Tab A |
+| FEAT-032 | P2 | S | Suppression de la playlist (carrousel) : code, commandes, réglages, état, entité HA | Plus aucune trace fonctionnelle ; anciennes commandes ⇒ `400` ; ancien export importable |
+| FEAT-033 | P2 | S | Réglages des raccourcis exposés dans Home Assistant (entités texte) + commande `setShortcut` | FR-SC-10 vérifiée sur la Tab A |
+
+## Fonctionnalités — v0.3.2
+
+| ID | Prio | Eff. | Description | Critère d'acceptation |
+|---|---|---|---|---|
+| FEAT-034 | P2 | M | Profils de navigation (cookies/sessions séparés, PIN 4 chiffres, bouton en bas de la barre, gestion réglages + MQTT/HTTP, `select` HA) | FR-PRF-01 à FR-PRF-08 vérifiées sur la Tab A |
+
+## Fonctionnalités — v0.4.0 (voix)
+
+| ID | Prio | Eff. | Description | Critère d'acceptation |
+|---|---|---|---|---|
+| FEAT-025 | P2 | L | Mot-clé Porcupine local | Mot-clé détecté ≤ 1 s, aucun réseau |
+| FEAT-026 | P2 | L | Vosk FR à grammaire fermée | 30 phrases reconnues, aucune persistance audio |
+| FEAT-027 | P0* | S | Indicateur d'écoute | Voyant visible pendant l'écoute |
+| FEAT-028 | P2 | S | Publication des transcriptions | Événement `voice` horodaté sur `<base>/event` |
+| FEAT-029 | P2 | M | Réglages voix (off par défaut, seuil, grammaire) | Option off au premier lancement, réglages persistants |
+| FEAT-030 | P3 | S | Réponses TTS optionnelles | Réponse activable, désactivable |
+
+\* P0 dès que la voix est activée.
+
+## Dette technique
+
+| ID | Prio | Eff. | Description | Critère d'acceptation |
+|---|---|---|---|---|
+| TD-001 | P1 | M | Tests unitaires : routeur, validation d'URL, raccourcis, état | Chemins critiques couverts, exécutables hors appareil |
+| TD-002 | P1 | L | Tests instrumentés API 27 | Recette reproductible sur émulateur et Tab A |
+| TD-003 | P1 | M | CI : build release + vérification de signature | Build vert à chaque push, APK artefact |
+| TD-004 | P1 | S | Initialiser Git et une convention de branches | Dépôt versionné, `main` protégée |
+| TD-005 | P2 | M | Journalisation structurée (niveaux, ring buffer) | Logs exploitables sans `adb` |
+| TD-006 | P2 | M | Modèle de commandes typé (sealed classes) | Validation centralisée, pas de `when` sur strings |
+| TD-007 | P2 | M | Interfaces de transport + injection légère | Routeur testable sans HTTP/MQTT |
+| TD-008 | P1 | S | Retirer `CAMERA`/`RECORD_AUDIO` tant que la voix n'existe pas | Manifest sans permission inutilisée |
+| TD-009 | P2 | S | Licences tierces (NanoHTTPD BSD, Paho EPL/EDL) | `THIRD-PARTY.md` présent |
+| TD-010 | P2 | S | Versioning et `CHANGELOG.md` | Chaque version documentée |
+| TD-011 | P2 | M | Passe accessibilité des réglages | Libellés, focus, tailles tactiles |
+| TD-012 | P3 | M | R8/proguard si minification souhaitée | APK réduit, règles testées |
+| TD-013 | P3 | M | Stratégie de migration des clés de préférences | Version de schéma + migration |
+| TD-014 | P3 | S | Captures d'écran dans la documentation | Docs illustrées |
+| TD-015 | P2 | S | `ipAddress()` préfère `wlan0` | IP LAN correcte même avec VPN |
+| TD-016 | P3 | S | Supprimer la redondance `pendingUrl` | Code simplifié, comportement identique |
+| TD-017 | P2 | S | Audit des timeouts et limites NanoHTTPD | Pas de thread bloqué sur requête lente |
+
+## Documentation
+
+| ID | Prio | Eff. | Description | Critère d'acceptation | Statut |
+|---|---|---|---|---|---|
+| DOC-001 | P1 | S | Lier `specs/` depuis README, AGENTS et docs | Liens valides | Fait |
+| DOC-002 | P1 | S | Corriger la promesse de reprise après `force-stop` | Tutoriel 02 et dépannage alignés sur BUG-009 | Fait |
+| DOC-003 | P2 | S | Schéma d'état : `uptime`, `screen`, `brightness` | Référence et specs identiques | Fait |
+| DOC-004 | P2 | S | Limites de `GET /api/command` | Tableau des paramètres scalaires | Fait |
+| DOC-005 | P2 | S | Procédure de sortie de kiosque / reset | Étapes testées | Fait (recette FEAT-006, `how-to/sortir-du-mode-kiosque.md`) |
+| DOC-006 | P1 | S | Comportement fail-closed du token | Référence HTTP et dépannage à jour | Fait |
+| DOC-007 | P2 | S | `THIRD-PARTY.md` | Licences reproduites | À faire |
+| DOC-008 | P2 | S | `CHANGELOG.md` | v0.1.0 et suivantes | À faire |
+| DOC-009 | P3 | S | Fiabiliser la récupération d'IP dans le tutoriel 01 | Commande testée sur API 27 | À faire |
+
+## Réalisé en v0.1.0 (traçabilité)
+
+| Domaine | Livré |
+|---|---|
+| Affichage | WebView plein écran, immersif, pages locales, hors ligne |
+| Configuration | Réglages PIN, persistance, token généré, playlist |
+| HTTP | `/health`, `/api/state`, `/api/ping`, `/api/show`, `/api/command`, `/api/screenshot`, `/local` |
+| MQTT | `cmd`, `state` retenu, LWT, `event`, reconnexion |
+| Commandes | 20 commandes (affichage, navigation, écran, playlist, audio, admin) |
+| Écran | keep-awake, luminosité, `screenOff`/`screenOn` |
+| Kiosque | device owner, lock task, HOME, barre d'état, keyguard, boot, watchdog |
+| Pages locales | statut, veille, hors ligne, alerte + bridge JS |
+| Documentation | Diátaxis complet, `AGENTS.md`, `specs/` |
+
+## Icebox (non engagé)
+
+- Multi-écrans / multi-WebView.
+- Mode portrait.
+- HTTPS sur l'API locale.
+- Synchronisation cloud ou compte utilisateur.
+- Application compagnon mobile.
+- Support e-ink ou autres tablettes.

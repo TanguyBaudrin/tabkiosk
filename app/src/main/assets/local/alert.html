@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TabKiosk — Alerte</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #7f1d1d 0%, #450a0a 100%); color: #fff; text-align: center;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 40px;
+  }
+  h1 { font-size: 6vmin; margin: 0 0 2vmin; }
+  p { font-size: 3vmin; max-width: 70vw; line-height: 1.5; margin: 0 auto; }
+  .pulse { width: 10vmin; height: 10vmin; border-radius: 50%; background: #fecaca; margin: 0 auto 4vmin; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100% { opacity: .35; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.05); } }
+</style>
+</head>
+<body>
+<div>
+  <div class="pulse"></div>
+  <h1 id="title">Alerte</h1>
+  <p id="message">Message non défini.</p>
+</div>
+<script>
+  var params = new URLSearchParams(location.search);
+  if (params.get('title')) document.getElementById('title').textContent = params.get('title');
+  if (params.get('msg')) document.getElementById('message').textContent = params.get('msg');
+</script>
+</body>
+</html>

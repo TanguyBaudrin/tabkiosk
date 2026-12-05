@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TabKiosk — Veille</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #05080f; color: #e2e8f0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    cursor: none;
+  }
+  #time { font-size: 22vmin; font-weight: 100; letter-spacing: -.06em; line-height: 1; color: #f8fafc; }
+  #date { margin-top: 2vmin; font-size: 3vmin; color: #64748b; letter-spacing: .08em; text-transform: capitalize; }
+  #hint { position: fixed; bottom: 24px; font-size: 12px; color: #334155; }
+</style>
+</head>
+<body>
+<div id="time">--:--</div>
+<div id="date"></div>
+<div id="hint">Toucher l'écran pour réveiller</div>
+<script>
+  function tick() {
+    var now = new Date();
+    document.getElementById('time').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('date').textContent = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  tick();
+  setInterval(tick, 1000);
+  document.body.addEventListener('click', function () {
+    if (window.TabKiosk) window.TabKiosk.command(JSON.stringify({ cmd: 'home' }));
+  });
+</script>
+</body>
+</html>

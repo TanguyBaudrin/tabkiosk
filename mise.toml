@@ -1,0 +1,30 @@
+[tools]
+java = "temurin-21"
+gradle = "8.10.2"
+android-sdk = "latest"
+
+[env]
+ANDROID_HOME = "{{config_root}}/.android-sdk"
+ANDROID_SDK_ROOT = "{{config_root}}/.android-sdk"
+ANDROID_USER_HOME = "{{config_root}}/.android"
+_.path = [
+  "{{config_root}}/.android-sdk/platform-tools",
+  "{{config_root}}/.android-sdk/build-tools/35.0.0",
+]
+
+[tasks.build]
+description = "Build the signed release APK"
+run = "./gradlew :app:assembleRelease"
+
+[tasks.debug]
+description = "Build the debug APK"
+run = "./gradlew :app:assembleDebug"
+
+[tasks.install]
+description = "Install the release APK on the connected device"
+depends = ["build"]
+run = "adb install -r app/build/outputs/apk/release/app-release.apk"
+
+[tasks.device-owner]
+description = "Make TabKiosk device owner (factory-fresh device, no accounts)"
+run = "adb shell dpm set-device-owner com.tanguy.tabkiosk/.admin.KioskDeviceAdmin"

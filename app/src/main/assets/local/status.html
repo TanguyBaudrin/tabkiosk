@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TabKiosk — Statut</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(1200px 600px at 20% 0%, #1e293b 0%, #0b1120 60%, #060a13 100%);
+    color: #f8fafc; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 32px;
+  }
+  .card {
+    width: min(900px, 100%); background: rgba(15, 23, 42, .78);
+    border: 1px solid rgba(148, 163, 184, .22); border-radius: 24px;
+    padding: 40px 44px; box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+  }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: -.02em; }
+  .badge { font-size: 13px; color: #38bdf8; border: 1px solid rgba(56,189,248,.35); padding: 4px 10px; border-radius: 999px; }
+  .clock { font-size: 72px; font-weight: 200; letter-spacing: -.04em; margin: 18px 0 8px; }
+  .date { color: #94a3b8; margin-bottom: 28px; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 28px; margin: 0; }
+  dt { color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  dd { margin: 2px 0 0; font-size: 15px; word-break: break-word; }
+  .hint { margin-top: 30px; color: #475569; font-size: 13px; border-top: 1px solid rgba(148,163,184,.15); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <h1>TabKiosk</h1>
+    <span class="badge" id="badge">hors ligne</span>
+  </div>
+  <div class="clock" id="clock">--:--</div>
+  <div class="date" id="date"></div>
+  <dl id="state"></dl>
+  <p class="hint">Tape 5 fois dans le coin supérieur gauche pour ouvrir les réglages.</p>
+</div>
+<script>
+  function safeState() {
+    try { return window.TabKiosk ? JSON.parse(window.TabKiosk.state()) : null; } catch (e) { return null; }
+  }
+  function render() {
+    var s = safeState() || {};
+    var now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('date').textContent = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('badge').textContent = s.state === 'online' ? 'en ligne' : 'hors ligne';
+    var rows = {
+      'Appareil': s.deviceId,
+      'URL affichée': s.url,
+      'Écran': s.screen,
+      'Batterie': (s.battery >= 0 ? s.battery + '%' : '—') + (s.charging ? ' (en charge)' : ''),
+      'IP': s.ip,
+      'HTTP': s.http,
+      'MQTT': s.mqtt ? s.mqttTopic : 'désactivé',
+      'WebView': s.webview,
+      'Version': s.version,
+      'Dernière erreur': s.lastError
+    };
+    var html = '';
+    for (var k in rows) {
+      if (rows[k] === undefined || rows[k] === null || rows[k] === '') continue;
+      html += '<div><dt>' + k + '</dt><dd>' + String(rows[k]) + '</dd></div>';
+    }
+    document.getElementById('state').innerHTML = html;
+  }
+  render();
+  setInterval(render, 5000);
+</script>
+</body>
+</html>

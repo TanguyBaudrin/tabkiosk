@@ -1,0 +1,126 @@
+# Référence — Scripts et environnement
+
+## Environnement `mise`
+
+`mise.toml` déclare les outils et les variables d'environnement du projet.
+
+```toml
+[tools]
+java = "temurin-21"
+gradle = "8.10.2"
+android-sdk = "latest"
+
+[env]
+ANDROID_HOME = "{{config_root}}/.android-sdk"
+ANDROID_SDK_ROOT = "{{config_root}}/.android-sdk"
+ANDROID_USER_HOME = "{{config_root}}/.android"
+_.path = [".android-sdk/platform-tools", ".android-sdk/build-tools/35.0.0"]
+```
+
+| Variable | Valeur |
+|---|---|
+| `JAVA_HOME` | fourni par mise (Temurin 21) |
+| `ANDROID_HOME` | `<repo>/.android-sdk` |
+| `ANDROID_SDK_ROOT` | idem |
+| `ANDROID_USER_HOME` | `<repo>/.android` |
+
+Toujours exécuter les commandes dans le dépôt, via `mise exec --` ou `mise run` :
+
+```bash
+mise exec -- adb devices
+mise exec -- ./gradlew :app:assembleRelease
+```
+
+## Packages SDK installés
+
+| Package | Version |
+|---|---|
+| `platform-tools` | 37.0.3 |
+| `platforms/android-27` | 3.0.0 |
+| `platforms/android-35` | 2.0.0 |
+| `build-tools/35.0.0` | 35.0.0 |
+
+Réinstallation :
+
+```bash
+mise exec -- android sdk install platform-tools platforms/android-27 \
+  platforms/android-35 build-tools/35.0.0
+```
+
+## Tâches mise
+
+| Commande | Effet |
+|---|---|
+| `mise run build` | `./gradlew :app:assembleRelease` |
+| `mise run debug` | `./gradlew :app:assembleDebug` |
+| `mise run install` | build puis `adb install -r` de l'APK release |
+| `mise run device-owner` | `adb shell dpm set-device-owner com.tanguy.tabkiosk/.admin.KioskDeviceAdmin` |
+
+## `scripts/build.sh`
+
+```bash
+scripts/build.sh [args gradle…]
+```
+
+Équivalent de `mise run build`. Produit :
+
+```
+app/build/outputs/apk/release/app-release.apk
+```
+
+## `scripts/install.sh`
+
+```bash
+scripts/install.sh
+```
+
+- build si l'APK est absent ;
+- `adb install -r` sur l'appareil connecté.
+
+## `scripts/setup-device.sh`
+
+```bash
+scripts/setup-device.sh
+```
+
+À lancer sur une tablette **réinitialisée, sans compte** :
+
+1. affiche les appareils et les comptes présents ;
+2. installe l'APK release ;
+3. exécute `dpm set-device-owner` ;
+4. applique les réglages d'écran (stay-on, timeout, animations).
+
+Échoue volontairement si des comptes sont présents.
+
+## `scripts/kioskctl.sh`
+
+Client curl de l'API HTTP.
+
+```
+kioskctl.sh <hôte[:port]> <token> state
+kioskctl.sh <hôte[:port]> <token> show <url>
+kioskctl.sh <hôte[:port]> <token> page <status|offline|screensaver|alert>
+kioskctl.sh <hôte[:port]> <token> cmd '<json>'
+kioskctl.sh <hôte[:port]> <token> shot [fichier.png]
+```
+
+Le port par défaut est `8080` si `hôte` ne contient pas de `:`.
+
+## Signature
+
+| Fichier | Rôle | Versionné |
+|---|---|---|
+| `keystore/tabkiosk.jks` | clé de signature release | non |
+| `keystore.properties` | mots de passe de la clé | non |
+
+Sans eux, Gradle signe en debug. Voir [Mettre à jour l'application](../how-to/mettre-a-jour-lapplication.md).
+
+## Emplacements utiles
+
+| Chemin | Contenu |
+|---|---|
+| `app/build/outputs/apk/release/` | APK release |
+| `app/build/outputs/apk/debug/` | APK debug |
+| `.android-sdk/` | SDK local (ignoré par Git) |
+| `.android/` | AVD et préférences d'outils (ignoré par Git) |
+| `app/src/main/assets/local/` | pages HTML embarquées |

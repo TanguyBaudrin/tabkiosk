@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#111827"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="TabKiosk — Réglages"
+            android:textColor="#F9FAFB"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:textColor="#9CA3AF"
+            android:textSize="13sp" />
+
+        <TextView style="@style/Label" android:text="Identifiant appareil (MQTT)" />
+        <EditText
+            android:id="@+id/etDeviceId"
+            style="@style/Field"
+            android:hint="tab-abc123" />
+
+        <TextView style="@style/Label" android:text="URL de démarrage" />
+        <EditText
+            android:id="@+id/etStartUrl"
+            style="@style/Field"
+            android:hint="https://exemple.local/dashboard"
+            android:inputType="textUri" />
+
+        <Switch
+            android:id="@+id/swHttp"
+            style="@style/SwitchRow"
+            android:text="Serveur HTTP local" />
+
+        <TextView style="@style/Label" android:text="Port HTTP" />
+        <EditText
+            android:id="@+id/etHttpPort"
+            style="@style/Field"
+            android:inputType="number" />
+
+        <TextView style="@style/Label" android:text="Token HTTP" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etHttpToken"
+                style="@style/Field"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:inputType="text" />
+
+            <Button
+                android:id="@+id/btnGenToken"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Générer" />
+        </LinearLayout>
+
+        <Switch
+            android:id="@+id/swMqtt"
+            style="@style/SwitchRow"
+            android:text="Client MQTT" />
+
+        <TextView style="@style/Label" android:text="URI du broker (tcp://hôte:1883 ou ssl://hôte:8883)" />
+        <EditText
+            android:id="@+id/etMqttUri"
+            style="@style/Field"
+            android:hint="tcp://192.168.1.10:1883"
+            android:inputType="textUri" />
+
+        <TextView style="@style/Label" android:text="Utilisateur MQTT (optionnel)" />
+        <EditText
+            android:id="@+id/etMqttUser"
+            style="@style/Field"
+            android:inputType="text" />
+
+        <TextView style="@style/Label" android:text="Mot de passe MQTT (optionnel)" />
+        <EditText
+            android:id="@+id/etMqttPass"
+            style="@style/Field"
+            android:inputType="textPassword" />
+
+        <TextView style="@style/Label" android:text="Topic de base (laisser vide = tabkiosk/&lt;id&gt;)" />
+        <EditText
+            android:id="@+id/etMqttBase"
+            style="@style/Field"
+            android:hint="tabkiosk/tab-abc123"
+            android:inputType="text" />
+
+        <Switch
+            android:id="@+id/swHaDiscovery"
+            style="@style/SwitchRow"
+            android:text="Découverte Home Assistant" />
+
+        <TextView style="@style/Label" android:text="Préfixe de découverte HA" />
+        <EditText
+            android:id="@+id/etHaPrefix"
+            style="@style/Field"
+            android:hint="homeassistant"
+            android:inputType="text" />
+
+        <TextView style="@style/Label" android:text="CA du broker (PEM, ssl:// uniquement, optionnel)" />
+        <EditText
+            android:id="@+id/etMqttCa"
+            style="@style/Field"
+            android:gravity="top"
+            android:hint="-----BEGIN CERTIFICATE-----"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:minLines="2"
+            android:typeface="monospace" />
+
+        <TextView style="@style/Label" android:text="Certificat client (PEM, optionnel)" />
+        <EditText
+            android:id="@+id/etMqttCert"
+            style="@style/Field"
+            android:gravity="top"
+            android:hint="-----BEGIN CERTIFICATE-----"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:minLines="2"
+            android:typeface="monospace" />
+
+        <TextView style="@style/Label" android:text="Clé privée client (PEM PKCS#8, optionnel)" />
+        <EditText
+            android:id="@+id/etMqttKey"
+            style="@style/Field"
+            android:gravity="top"
+            android:hint="-----BEGIN PRIVATE KEY-----"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:minLines="2"
+            android:typeface="monospace" />
+
+        <Switch
+            android:id="@+id/swBoot"
+            style="@style/SwitchRow"
+            android:text="Lancer au démarrage" />
+
+        <Switch
+            android:id="@+id/swKeepAwake"
+            style="@style/SwitchRow"
+            android:text="Garder l'écran allumé" />
+
+        <Switch
+            android:id="@+id/swKiosk"
+            style="@style/SwitchRow"
+            android:text="Verrouillage kiosque (device owner requis)" />
+
+        <Switch
+            android:id="@+id/swAllowJs"
+            style="@style/SwitchRow"
+            android:text="Autoriser l'injection JavaScript" />
+
+        <TextView style="@style/Label" android:text="Luminosité de l'écran (1-255)" />
+        <SeekBar
+            android:id="@+id/seekBrightness"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="255" />
+
+        <TextView style="@style/Label" android:text="@string/settings_shortcuts_title" />
+        <TextView style="@style/Hint" android:text="@string/settings_shortcuts_hint" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etShortcut1Url"
+                style="@style/Field"
+                android:layout_width="0dp"
+                android:layout_weight="3"
+                android:hint="1. https://exemple.local/dashboard"
+                android:inputType="textUri" />
+
+            <EditText
+                android:id="@+id/etShortcut1Label"
+                style="@style/Field"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:hint="@string/settings_shortcut_label_hint"
+                android:inputType="text"
+                android:maxLength="24" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etShortcut2Url"
+                style="@style/Field"
+                android:layout_width="0dp"
+                android:layout_weight="3"
+                android:hint="2. https://exemple.local/dashboard"
+                android:inputType="textUri" />
+
+            <EditText
+                android:id="@+id/etShortcut2Label"
+                style="@style/Field"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:hint="@string/settings_shortcut_label_hint"
+                android:inputType="text"
+                android:maxLength="24" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etShortcut3Url"
+                style="@style/Field"
+                android:layout_width="0dp"
+                android:layout_weight="3"
+                android:hint="3. https://exemple.local/dashboard"
+                android:inputType="textUri" />
+
+            <EditText
+                android:id="@+id/etShortcut3Label"
+                style="@style/Field"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:hint="@string/settings_shortcut_label_hint"
+                android:inputType="text"
+                android:maxLength="24" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etShortcut4Url"
+                style="@style/Field"
+                android:layout_width="0dp"
+                android:layout_weight="3"
+                android:hint="4. https://exemple.local/dashboard"
+                android:inputType="textUri" />
+
+            <EditText
+                android:id="@+id/etShortcut4Label"
+                style="@style/Field"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:hint="@string/settings_shortcut_label_hint"
+                android:inputType="text"
+                android:maxLength="24" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etShortcut5Url"
+                style="@style/Field"
+                android:layout_width="0dp"
+                android:layout_weight="3"
+                android:hint="5. https://exemple.local/dashboard"
+                android:inputType="textUri" />
+
+            <EditText
+                android:id="@+id/etShortcut5Label"
+                style="@style/Field"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:hint="@string/settings_shortcut_label_hint"
+                android:inputType="text"
+                android:maxLength="24" />
+        </LinearLayout>
+
+        <!-- FEAT-034: rows are built in SettingsActivity (5 slots). -->
+        <TextView style="@style/Label" android:text="@string/settings_profiles_title" />
+        <TextView style="@style/Hint" android:text="@string/settings_profiles_hint" />
+        <LinearLayout
+            android:id="@+id/profilesContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView style="@style/Label" android:text="Veille programmée : début (HH:MM, vide = aucune)" />
+        <EditText
+            android:id="@+id/etSleepStart"
+            style="@style/Field"
+            android:hint="23:00"
+            android:inputType="time" />
+
+        <TextView style="@style/Label" android:text="Veille programmée : fin (HH:MM)" />
+        <EditText
+            android:id="@+id/etSleepEnd"
+            style="@style/Field"
+            android:hint="07:00"
+            android:inputType="time" />
+
+        <TextView style="@style/Label" android:text="Veille après inactivité (minutes, 0 = jamais)" />
+        <EditText
+            android:id="@+id/etIdleSleep"
+            style="@style/Field"
+            android:inputType="number" />
+
+        <TextView style="@style/Label" android:text="Liste blanche d'URLs (un hôte par ligne, vide = tout autoriser)" />
+        <EditText
+            android:id="@+id/etUrlWhitelist"
+            style="@style/Field"
+            android:gravity="top"
+            android:hint="ha.maison.lan\n*.example.com\n192.168.1.10:8123"
+            android:inputType="textMultiLine|textNoSuggestions|textUri"
+            android:minLines="3" />
+
+        <TextView style="@style/Label" android:text="Requêtes HTTP par minute et par IP (0 = illimité)" />
+        <EditText
+            android:id="@+id/etRateLimit"
+            style="@style/Field"
+            android:inputType="number" />
+
+        <Switch
+            android:id="@+id/swBlockUninstall"
+            style="@style/SwitchRow"
+            android:text="Bloquer la désinstallation (device owner requis)" />
+
+        <TextView style="@style/Label" android:text="PIN des réglages" />
+        <EditText
+            android:id="@+id/etPin"
+            style="@style/Field"
+            android:inputType="numberPassword" />
+        <TextView style="@style/Hint" android:text="@string/pin_hint" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Enregistrer et appliquer" />
+
+        <Button
+            android:id="@+id/btnReload"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Recharger la page affichée" />
+
+        <Button
+            android:id="@+id/btnStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ouvrir la page de statut locale" />
+
+        <Button
+            android:id="@+id/btnAdmin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Activer l'administrateur d'appareil" />
+
+        <Button
+            android:id="@+id/btnOwner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Instruction device owner (adb)" />
+
+        <Button
+            android:id="@+id/btnClose"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Fermer" />
+    </LinearLayout>
+</ScrollView>

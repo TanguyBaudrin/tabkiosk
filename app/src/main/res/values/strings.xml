@@ -1,0 +1,46 @@
+<resources>
+    <string name="app_name">TabKiosk</string>
+    <string name="settings">Réglages</string>
+    <string name="pin_hint">Modifiable ici : ce PIN protège l\'accès aux réglages (défaut 1234).</string>
+    <string name="pin_wrong">PIN incorrect</string>
+    <string name="pin_dialog_title">Réglages TabKiosk</string>
+    <string name="pin_ok">Réglages</string>
+    <string name="pin_cancel">Annuler</string>
+    <string name="kiosk_exit">Quitter le kiosque</string>
+    <string name="kiosk_exited">Mode kiosque suspendu jusqu\'au prochain redémarrage</string>
+    <string name="kiosk_not_owner">Mode kiosque : la tablette n\'est pas device owner</string>
+    <string name="unknown_page">Page inconnue : %1$s</string>
+    <string name="kiosk_relock">Reverrouiller le kiosque</string>
+    <string name="settings_port_invalid">Port invalide : entre 1024 et 65535</string>
+    <string name="settings_device_id_invalid">Identifiant invalide : lettres, chiffres, « . », « - » ou « _ », 32 caractères au plus</string>
+    <string name="settings_base_invalid">Topic invalide : ni « + », ni « # », ni niveau vide</string>
+    <string name="settings_token_regenerated">Token vide : un nouveau token a été généré</string>
+    <string name="settings_saved">Configuration enregistrée</string>
+    <string name="url_blocked">Adresse non autorisée sur ce kiosque</string>
+    <string name="settings_time_invalid">Heure invalide : format HH:MM (00:00 à 23:59)</string>
+    <string name="settings_time_pair">Renseigner le début et la fin, ou aucun des deux</string>
+    <string name="settings_idle_invalid">Durée invalide : 0 à 1440 minutes</string>
+    <string name="settings_rate_invalid">Limite invalide : 0 à 10000 requêtes par minute</string>
+    <string name="settings_whitelist_invalid">Motif invalide : hôte, *.domaine ou hôte:port, un par ligne</string>
+    <string name="settings_shortcuts_title">Raccourcis (barre de gauche, 5 max)</string>
+    <string name="settings_shortcuts_hint">URL et libellé optionnel. Un emplacement sans URL n\'affiche pas de bouton ; aucune URL = pas de barre.</string>
+    <string name="settings_shortcut_label_hint">Libellé</string>
+    <string name="settings_shortcut_invalid">URL refusée : http(s) uniquement et hôte présent dans la liste blanche</string>
+    <string name="settings_shortcut_label_invalid">Libellé trop long (24 caractères max)</string>
+    <string name="profile_dialog_title">Changer de profil</string>
+    <string name="profile_pin_title">PIN du profil « %1$s »</string>
+    <string name="profile_switch">Changer</string>
+    <string name="profile_locked">Trop d\'essais : réessayer dans %1$d s</string>
+    <string name="settings_profiles_title">Profils de navigation (5 max)</string>
+    <string name="settings_profiles_hint">Chaque profil garde ses propres cookies et sessions ; tous les autres réglages sont communs. Le profil « Commun » existe toujours. Vider un nom supprime le profil et ses données. Changer de profil redémarre l\'application (~3 s).</string>
+    <string name="settings_profile_name_hint">Nom du profil</string>
+    <string name="settings_profile_pin_hint">PIN (4 chiffres)</string>
+    <string name="settings_profile_pin_keep">PIN : vide = inchangé</string>
+    <string name="settings_profile_no_pin">Sans PIN</string>
+    <string name="settings_profile_invalid">Nom refusé : 16 caractères max, unique, différent de « Commun »</string>
+    <string name="settings_profile_pin_invalid">Le PIN doit faire 4 chiffres</string>
+    <string name="settings_profile_delete_title">Supprimer des profils ?</string>
+    <string name="settings_profile_delete_msg">Les cookies et sessions de ces profils seront effacés : %1$s</string>
+    <string name="settings_profile_delete_ok">Supprimer</string>
+    <string name="settings_tls_invalid">Certificat ou clé illisible : %1$s</string>
+</resources>
